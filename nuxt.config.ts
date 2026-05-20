@@ -21,7 +21,6 @@ export default defineNuxtConfig({
         include: [
           "./app/**/*.{js,jsx,ts,tsx,vue}" // Nuxt 4 app directory
         ]
-        // replaceConfig: ["include"]
       }
     }
   },

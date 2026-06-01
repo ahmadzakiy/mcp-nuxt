@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { normalizeComponentName } from "../utils/normalizeComponentName";
+import {
+  normalizeComponentName,
+  toComponentTag
+} from "../utils/normalizeComponentName";
 import {
   buildDocumentationIndex,
   findBestMatchesFuzzy,
@@ -126,12 +129,15 @@ export default defineMcpTool({
         return {
           query: componentName,
           componentsFound: matches.length,
-          components: matches.map((match) => ({
-            name: normalizeComponentName(match.rawName),
-            componentName: `mp-${match.rawName.toLowerCase()}`,
-            documentation: match.section.trim(),
-            documentationUrl: `https://docs.mekari.design/components/${match.rawName.toLowerCase()}.html`
-          }))
+          components: matches.map((match) => {
+            const tag = toComponentTag(match.rawName);
+            return {
+              name: normalizeComponentName(match.rawName),
+              componentName: tag,
+              documentation: match.section.trim(),
+              documentationUrl: `https://docs.mekari.design/components/${tag.slice(3)}.html`
+            };
+          })
         };
       }
 
@@ -147,13 +153,14 @@ export default defineMcpTool({
       }
 
       const matchedName = normalizeComponentName(match.rawName);
+      const tag = toComponentTag(match.rawName);
       await log.notify.info({ msg: `Found component: ${matchedName}` });
 
       return {
         name: matchedName,
-        componentName: `mp-${match.rawName.toLowerCase()}`,
+        componentName: tag,
         documentation: match.section.trim(),
-        documentationUrl: `https://docs.mekari.design/components/${match.rawName.toLowerCase()}.html`
+        documentationUrl: `https://docs.mekari.design/components/${tag.slice(3)}.html`
       };
     } catch (error) {
       await log.notify.error({

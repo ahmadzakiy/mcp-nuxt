@@ -1,47 +1,52 @@
 /**
+ * Splits a component name into words, handling camelCase, PascalCase,
+ * kebab-case, snake_case, and space-separated boundaries.
+ */
+const splitWords = (value: string): string[] =>
+  value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[-_]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+/**
+ * Removes a leading Mp/mp/mp- prefix (case-insensitive).
+ */
+const stripMpPrefix = (name: string): string => {
+  if (/^mp-/i.test(name)) return name.slice(3);
+  if (/^mp/i.test(name) && name.length > 2) return name.slice(2);
+  return name;
+};
+
+/**
  * Normalizes component names by removing Mp prefixes (case-insensitive)
- *
- * @param componentName - The component name to normalize
- * @returns The normalized component name without Mp/mp- prefixes, with proper PascalCase
+ * and producing PascalCase while preserving multi-word boundaries.
  *
  * @example
- * normalizeComponentName('MpButton') // 'Button'
- * normalizeComponentName('mpbutton') // 'Button'
- * normalizeComponentName('mpButton') // 'Button'
- * normalizeComponentName('MpAccordion') // 'Accordion'
- * normalizeComponentName('mp-button') // 'Button'
- * normalizeComponentName('mp-accordion') // 'Accordion'
- * normalizeComponentName('Button') // 'Button'
- * normalizeComponentName('button') // 'Button'
+ * normalizeComponentName('MpButton')      // 'Button'
+ * normalizeComponentName('mpbutton')      // 'Button'
+ * normalizeComponentName('mp-data-table') // 'DataTable'
+ * normalizeComponentName('MpButtonGroup') // 'ButtonGroup'
+ * normalizeComponentName('button')        // 'Button'
  */
 export function normalizeComponentName(componentName: string): string {
-  let normalizedName = componentName.trim();
+  const stripped = stripMpPrefix(componentName.trim());
+  return splitWords(stripped)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join("");
+}
 
-  // Handle kebab-case with mp- prefix: mp-button -> Button
-  if (normalizedName.toLowerCase().startsWith("mp-")) {
-    normalizedName = normalizedName
-      .slice(3)
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join("");
-  }
-  // Handle any variation starting with 'mp' (case-insensitive): MpButton, mpButton, mpbutton -> Button
-  else if (
-    normalizedName.toLowerCase().startsWith("mp") &&
-    normalizedName.length > 2
-  ) {
-    // Remove 'mp' prefix (2 characters) and ensure PascalCase
-    const withoutPrefix = normalizedName.slice(2);
-    normalizedName =
-      withoutPrefix.charAt(0).toUpperCase() +
-      withoutPrefix.slice(1).toLowerCase();
-  }
-  // Ensure PascalCase for plain names: button -> Button
-  else {
-    normalizedName =
-      normalizedName.charAt(0).toUpperCase() +
-      normalizedName.slice(1).toLowerCase();
-  }
-
-  return normalizedName;
+/**
+ * Produces the kebab-case Vue tag for a component, e.g. 'mp-data-table'.
+ *
+ * @example
+ * toComponentTag('Button')    // 'mp-button'
+ * toComponentTag('DataTable') // 'mp-data-table'
+ */
+export function toComponentTag(rawName: string): string {
+  const kebab = splitWords(stripMpPrefix(rawName.trim()))
+    .map((word) => word.toLowerCase())
+    .join("-");
+  return `mp-${kebab}`;
 }

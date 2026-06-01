@@ -72,7 +72,7 @@ export default defineMcpTool({
             title: "Design Tokens v2.1 (Legacy)",
             content: token21Content
           });
-        } else if (isToken24Specific || !isToken21Specific) {
+        } else {
           // Default to 2.4 if not specified
           relevantContent.push({
             title: "Design Tokens v2.4 (Latest)",

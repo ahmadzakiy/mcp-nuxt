@@ -1,11 +1,19 @@
+import { PUBLIC_CACHE, readPixelAsset } from "../utils/pixelContent";
+
 export default defineMcpResource({
-  name: "icons",
-  title: "Pixel Icons",
+  uri: "pixel://icons",
+  title: "Pixel icon names",
   description:
-    "Complete list of available Pixel Vue 3 icons names and categories",
-  file: "public/llms-icons.txt",
-  metadata: {
-    mimeType: "text/plain"
-  },
-  cache: "1h"
+    "Every valid MpIcon name, grouped by category. Use these exact strings for the name prop.",
+  mimeType: "text/markdown",
+  cache: PUBLIC_CACHE,
+  handler: async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "text/markdown",
+        text: await readPixelAsset("llms/llms-icons.txt")
+      }
+    ]
+  })
 });

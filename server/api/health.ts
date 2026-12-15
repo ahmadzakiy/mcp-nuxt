@@ -1,10 +1,18 @@
 export default defineEventHandler(() => {
-  const { aiGatewayBaseUrl, aiGatewayModel, pixelMcpBaseUrl, mcp } =
-    useRuntimeConfig();
+  const {
+    aiProvider,
+    openrouterModel,
+    aiGatewayBaseUrl,
+    aiGatewayModel,
+    pixelMcpBaseUrl,
+    mcp
+  } = useRuntimeConfig();
 
   return {
     isHealthy: true,
     config: {
+      aiProvider,
+      openrouterModel,
       aiGatewayBaseUrl,
       aiGatewayModel,
       pixelMcpBaseUrl,

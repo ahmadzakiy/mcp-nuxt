@@ -1,15 +1,19 @@
 <template>
-  <Comark
+  <Markdown
     class="markdown-content"
-    :markdown="text"
+    :value="text"
     :streaming="isStreaming"
-    :caret="isStreaming"
+    :effects="effects"
     :components="components"
   />
 </template>
 
 <script setup lang="ts">
+import { caret } from "comark/effects";
 import PixelChart from "~/components/chat/PixelChart.vue";
+
+// caret() only renders while `streaming` is true
+const effects = [caret()];
 
 defineProps<{
   text: string;

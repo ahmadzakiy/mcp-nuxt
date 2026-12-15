@@ -1,2 +1,8 @@
-onlyBuiltDependencies:
-  - better-sqlite3
+minimumReleaseAgeExclude:
+  - "@nuxtjs/mcp-toolkit@1.0.0-beta.11"
+  - nitro-mcp-toolkit@1.0.0-beta.11
+overrides:
+  # nuxt 4.7 still pulls tar 7 via nitropack > @vercel/nft > @mapbox/node-pre-gyp.
+  # tar <8 has unpatched path-traversal advisories; nft never calls tar, so 8 is safe.
+  # Remove once nitropack ships tar >=8.
+  "@mapbox/node-pre-gyp>tar": ^8.1.8

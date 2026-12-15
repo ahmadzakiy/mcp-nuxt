@@ -1,676 +1,124 @@
 ---
 name: manage-mcp
-description: Manage MCP servers in Nuxt - setup, create, customize with middleware, review, and troubleshoot
+description: Builds, configures, and debugs MCP servers with @nuxtjs/mcp-toolkit 1.x or nitro-mcp-toolkit - tools, resources, prompts, endpoints, OAuth and scopes, events, observability, and testing. Use when adding or changing server/mcp definitions, configuring mcp in nuxt.config, migrating from 0.x, or fixing MCP client connection, auth, or discovery problems.
 ---
 
-# Manage MCP
+# Nuxt MCP Toolkit 1.0
 
-Complete skill for managing Model Context Protocol (MCP) servers in Nuxt applications. Setup, create, customize with middleware and handlers, review, and troubleshoot.
+Use this skill to install the module, author tools/resources/prompts, configure endpoints or troubleshoot a Nuxt MCP server. Inspect the installed version first: this skill describes the 1.0 API. For standalone Nitro use `nitro-mcp-toolkit`, whose definitions are the same.
 
-## When to Use
+## Gotchas
 
-- **Setup**: "Setup an MCP server in my Nuxt app"
-- **Create**: "Create a tool to calculate BMI" / "Add a resource to read the README"
-- **Customize**: "Add authentication to my MCP server" / "Create middleware for rate limiting"
-- **Review**: "Review my MCP implementation" / "Check for best practices"
-- **Troubleshoot**: "My auto-imports aren't working" / "Cannot connect to endpoint"
-- **Test**: "Create tests for my MCP tools"
+Models trained on 0.x generate removed APIs by default. Check every definition and config you write against this list.
 
----
+- Do not generate Code Mode, `experimental_codeMode`, `defineMcpHandler`, raw Zod shape schemas, SDK `ResourceTemplate`/`completable`, `useMcpServer`, `getSdkServer`, the ambient session/elicitation/logger wrappers, global `listMcp*`/`getMcp*` queries, or SDK server-creation hooks. Use configured servers, shared definitions, explicit request events, application storage, and engine helpers. The migration guide is `/getting-started/migration`.
+- Built-in MCP Apps are deferred. Do not generate `defineMcpApp`, `useMcpApp`, `@nuxtjs/mcp-toolkit/app`, or widget-discovery configuration. Move server-side App logic into regular tools.
+- `oauth` is not a `nuxt.config.ts` option; the module refuses it. Configure OAuth in the server's `index.ts` with `defineMcpServer({ oauth })`. See [OAuth setup](references/oauth.md).
+- Raw Zod shapes are not schemas: wrap them in `z.object(...)`, and omit `inputSchema` instead of passing `z.object({})`.
 
-## Setup MCP Server
+## Start
 
-### Installation
+Install `@nuxtjs/mcp-toolkit@beta` and a Standard Schema library such as Zod. Inspect the installed version; unversioned installs select stable 0.x while `latest` remains there. Requires Nuxt 4.6 or later and a Nitro server builder.
 
-**Automatic (recommended):**
-```bash
-npx nuxt module add mcp-toolkit
+```ts
+export default defineNuxtConfig({
+  modules: ['@nuxtjs/mcp-toolkit'],
+  mcp: { name: 'My MCP server', version: '1.0.0' },
+})
 ```
 
-**Manual:**
-```bash
-pnpm add -D @nuxtjs/mcp-toolkit zod
+Create default exports under `server/mcp/{tools,resources,prompts,events}`. The endpoint is `/mcp`; names and titles come from filenames, except event types, which always set `name`. Use explicit imports from `@nuxtjs/mcp-toolkit/server` when auto-imports are disabled.
+
+```ts [server/mcp/tools/bmi-calculator.ts]
+import { z } from 'zod'
+import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
+
+const bmiOutput = z.object({
+  bmi: z.number(),
+  category: z.enum(['underweight', 'normal', 'overweight', 'obese']),
+})
+
+export default defineMcpTool({
+  description: 'Calculate Body Mass Index from height and weight',
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inputSchema: z.object({
+    heightM: z.number().positive().describe('Height in meters'),
+    weightKg: z.number().positive().describe('Weight in kilograms'),
+  }),
+  outputSchema: bmiOutput,
+  handler: ({ heightM, weightKg }) => {
+    const bmi = Number((weightKg / (heightM * heightM)).toFixed(2))
+    const category = bmi < 18.5 ? 'underweight'
+      : bmi < 25 ? 'normal'
+        : bmi < 30 ? 'overweight' : 'obese'
+
+    return { bmi, category }
+  },
+})
 ```
 
-Add to `nuxt.config.ts`:
-```typescript
+With input, callbacks receive `(args, event)`; without input, they receive `event`. Omit `inputSchema` for definitions without arguments and remove unused schema imports. Keep identity in request context, never in a definition shared across users. See [tools](references/tools.md).
+
+## Results, resources, and prompts
+
+Tool values are normalized automatically. `outputSchema` narrows and validates the return type: return schema data directly. Use `toolResult()` for a full protocol envelope alongside an output schema. `imageResult` and `audioResult` produce media blocks. Thrown H3 and evlog errors become `isError` tool results with their message; any other thrown error answers `The tool "<name>" failed on the server.` outside development. Plain object returns also carry `structuredContent`.
+
+Resources use `uri` or `uriTemplate`, top-level `mimeType`, and a handler returning text or a contents result. Template callbacks receive `(uri, variables, event)`. `list` returns descriptors directly. See [resources](references/resources.md).
+
+Prompts return a string for one user message, or an explicit `messages` result. A static prompt with no arguments can be `server/mcp/prompts/<name>.md` instead: optional frontmatter with only `name`, `title` and `description`, and a body served verbatim as one user message; it is inlined at build time and a broken file fails with `mcp.INVALID_PROMPT`. Use `arguments` with completion callbacks when dynamic suggestions are needed. See [prompts](references/prompts.md).
+
+## Caching and input examples
+
+Cache reusable application functions with Nitro `defineCachedFunction`, leaving tool input/output schemas in place. Use `nitropack/runtime` in Nuxt 4/Nitro 2 or `nitro/cache` in Nitro 3. Define the cached function outside the handler, specify `name`, set `maxAge` in seconds, and choose `swr` explicitly. Hash all data-selection arguments, including verified identity for private results; authorization must run on every invocation before calling the cached function. Follow the host version’s storage and lifecycle requirements.
+
+The current beta has no tool-level `cache` option or typed top-level `inputExamples` helper. For schema examples, use JSON Schema annotations (Zod 4: `.meta({ examples })`). `_meta` is standard MCP extension metadata, but `_meta.inputExamples` is a custom convention that clients may ignore. Do not describe it as a required or universally supported API. See the complete [tool examples](references/tools.md).
+
+## Endpoints and discovery
+
+```ts [nuxt.config.ts]
 export default defineNuxtConfig({
   modules: ['@nuxtjs/mcp-toolkit'],
   mcp: {
-    name: 'My MCP Server',
-  },
-})
-```
-
-### Directory Structure
-
-```
-server/mcp/
-├── tools/           # Actions AI can perform
-│   ├── admin/       # Subdirectory → group: 'admin'
-│   └── content/     # Subdirectory → group: 'content'
-├── resources/       # Data AI can read
-└── prompts/         # Message templates
-```
-
-### Verification
-
-1. Start: `pnpm dev`
-2. Check: `http://localhost:3000/mcp` (should redirect)
-3. Open DevTools (Shift+Alt+D) → MCP tab
-
----
-
-## Create Tools
-
-Tools are functions AI assistants can call.
-
-### Basic Structure
-
-```typescript
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: 'What the tool does',
-  inputSchema: {
-    param: z.string().describe('Parameter description'),
-  },
-  handler: async ({ param }) => {
-    return 'Result' // or return { foo: 'bar' } for JSON; full CallToolResult still supported
-  },
-})
-```
-
-### Input Patterns
-
-```typescript
-// Required
-name: z.string().describe('User name')
-
-// Optional with default
-limit: z.number().default(10).describe('Max results')
-
-// Enum
-format: z.enum(['json', 'xml']).describe('Format')
-
-// Array
-tags: z.array(z.string()).describe('Tags')
-```
-
-### Error Handling
-
-```typescript
-if (!param) {
-  throw createError({ statusCode: 400, message: 'Error: param required' })
-}
-```
-
-### Annotations
-
-Behavioral hints that help MCP clients decide when to prompt for confirmation:
-
-```typescript
-export default defineMcpTool({
-  annotations: {
-    readOnlyHint: true,     // Only reads data, no side effects
-    destructiveHint: false,  // Does not delete or destroy data
-    idempotentHint: false,   // Multiple calls may have different effects
-    openWorldHint: false,    // No external API calls
-  },
-  // ...
-})
-```
-
-Common patterns: read-only tools → `readOnlyHint: true`, create → `idempotentHint: false`, update → `idempotentHint: true`, delete → `destructiveHint: true, idempotentHint: true`.
-
-### Input Examples
-
-Type-safe usage examples that help AI models fill in parameters correctly:
-
-```typescript
-export default defineMcpTool({
-  inputSchema: {
-    title: z.string().describe('Todo title'),
-    content: z.string().optional().describe('Description'),
-  },
-  inputExamples: [
-    { title: 'Buy groceries', content: 'Milk, eggs, bread' },
-    { title: 'Fix login bug' },
-  ],
-  // ...
-})
-```
-
-### Groups and Tags
-
-Organize tools with `group` and `tags` for filtering and progressive discovery:
-
-```typescript
-export default defineMcpTool({
-  group: 'admin',
-  tags: ['destructive', 'user-management'],
-  description: 'Delete a user account',
-  // ...
-})
-```
-
-Groups are auto-inferred from subdirectories: `server/mcp/tools/admin/delete-user.ts` → `group: 'admin'`. Explicit `group` takes precedence.
-
-### Caching
-
-```typescript
-export default defineMcpTool({
-  cache: '5m',  // 5 minutes
-  // ...
-})
-```
-
-See [detailed examples →](./references/tools.md)
-
----
-
-## Create Resources
-
-Resources expose read-only data.
-
-### File Resource
-
-```typescript
-import { readFile } from 'node:fs/promises'
-
-export default defineMcpResource({
-  description: 'Read a file',
-  uri: 'file:///README.md',
-  mimeType: 'text/markdown',
-  handler: async (uri: URL) => {
-    const content = await readFile('README.md', 'utf-8')
-    return {
-      contents: [{
-        uri: uri.toString(),
-        text: content,
-        mimeType: 'text/markdown',
-      }],
-    }
-  },
-})
-```
-
-### API Resource
-
-```typescript
-export default defineMcpResource({
-  description: 'Fetch API data',
-  uri: 'api:///users',
-  mimeType: 'application/json',
-  cache: '5m',
-  handler: async (uri: URL) => {
-    const data = await $fetch('https://api.example.com/users')
-    return {
-      contents: [{
-        uri: uri.toString(),
-        text: JSON.stringify(data, null, 2),
-        mimeType: 'application/json',
-      }],
-    }
-  },
-})
-```
-
-### Dynamic Resource
-
-```typescript
-import { z } from 'zod'
-
-export default defineMcpResource({
-  description: 'Fetch by ID',
-  uriTemplate: {
-    uriTemplate: 'user:///{id}',
-    arguments: {
-      id: z.string().describe('User ID'),
+    servers: {
+      default: { dir: 'mcp' },
+      admin: { dir: 'mcp-admin', auth: './server/mcp-admin/auth.ts' },
     },
   },
-  handler: async (uri: URL, args) => {
-    const user = await fetchUser(args.id)
-    return {
-      contents: [{
-        uri: uri.toString(),
-        text: JSON.stringify(user),
-        mimeType: 'application/json',
-      }],
-    }
-  },
 })
 ```
 
-See [detailed examples →](./references/resources.md)
-
----
-
-## Create Prompts
-
-Prompts are reusable message templates.
-
-### Static Prompt
-
-```typescript
-export default defineMcpPrompt({
-  description: 'Code review',
-  handler: async () => {
-    return {
-      messages: [{
-        role: 'user',
-        content: {
-          type: 'text',
-          text: 'Review this code for best practices.',
-        },
-      }],
-    }
-  },
-})
-```
-
-### Dynamic Prompt
-
-```typescript
-import { z } from 'zod'
-
-export default defineMcpPrompt({
-  description: 'Custom review',
-  inputSchema: {
-    language: z.string().describe('Language'),
-    focus: z.array(z.string()).describe('Focus areas'),
-  },
-  handler: async ({ language, focus }) => {
-    return {
-      messages: [{
-        role: 'user',
-        content: {
-          type: 'text',
-          text: `Review my ${language} code: ${focus.join(', ')}`,
-        },
-      }],
-    }
-  },
-})
-```
-
-See [detailed examples →](./references/prompts.md)
-
----
-
-## Middleware & Handlers
-
-Customize MCP behavior with middleware and handlers for authentication, logging, rate limiting, and more.
-
-### Basic Middleware
-
-```typescript
-// server/mcp/middleware.ts
-export default defineMcpMiddleware({
-  handler: async (event, next) => {
-    console.log('MCP Request:', event.path)
-
-    // Check auth
-    const token = event.headers.get('authorization')
-    if (!token) {
-      return createError({ statusCode: 401, message: 'Unauthorized' })
-    }
-
-    return next()
-  },
-})
-```
-
-### Custom Handler
-
-```typescript
-// server/mcp/handlers/custom.ts
-export default defineMcpHandler({
-  name: 'custom-mcp',
-  route: '/mcp/custom',
-  handler: async (event) => {
-    return {
-      tools: await loadCustomTools(),
-      resources: [],
-      prompts: [],
-    }
-  },
-})
-```
-
-### Common Use Cases
-
-- **Authentication**: API keys, JWT tokens
-- **Rate limiting**: Per IP or per user
-- **Logging**: Request/response tracking
-- **CORS**: Cross-origin configuration
-- **Multiple endpoints**: Public/admin separation
+This mounts `/mcp` and `/mcp/admin`. Each server scans only its own roots. Paths are relative to every Nuxt layer's server directory. The main app overrides the same relative file in extended layers; earlier configured directory roots take priority. Duplicate advertised names and URIs fail validation.
 
-See [detailed middleware guide →](./references/middleware.md)
+Use groups and tags for metadata, not authorization. Import generated endpoints from `@nuxtjs/mcp-toolkit/servers` and filter `handler.definitions` with ordinary arrays. A non-default export name follows the camel-cased route slug. On Nitro 3 release candidates (Nuxt 4.7 with Nitro v3) only `mcp` is typed there; import other servers from their handler id, such as `import mcpAdmin from '#mcp/mcp-admin/handler'`. See [servers](references/handlers.md).
 
----
+Put endpoint extensions in `<dir>/extensions.ts` with `defineMcpExtensions([...])` (`plugins.ts` and `defineMcpPlugins` are the former names and still work), such as `mcpTasks()` for SEP-2663 tasks (tools answer with `mcpTask(event, { run })` after `canCreateTask(event)`; on serverless or multi-instance hosts pass `mcpTasks({ storage: useStorage('mcp-tasks') })` on a durable driver so `tasks/get` works on every instance). Extensions are experimental and may change in any release. Endpoints run on h3-mcp by default; `engine: 'sdk'` (experimental, needs `@modelcontextprotocol/server`) serves them with the official MCP SDK, which refuses h3-mcp plugins but runs toolkit extensions such as `mcpTasks()`. Don't suggest the SDK engine unless the user asks for it. An `auth` file default-exports `defineMcpAuth({ schemes: ['bearer'], validate })` options; callbacks can read private runtime configuration. Paths resolve from the project root, with Nuxt aliases supported. Keep automatic discovery for live verifiers; manual collections can still use an ordinary route exporting `createMcpHandler(...)`.
 
-## Interactive Composables
+## Authorization and request context
 
-### `useMcpElicitation()`
+Use endpoint `oauth` for JWT access tokens and protected-resource metadata. Provider connectors under `@nuxtjs/mcp-toolkit/oauth/*` return the same options. Custom verifiers pass `verify` in the endpoint's `oauth` options. The toolkit serves protected-resource metadata and validates access tokens; the provider owns login, client registration and token issuance. Test wrong audience/issuer, expiry, missing scopes and the real client login flow. See [OAuth setup](references/oauth.md).
 
-Ask the connected client for structured input mid-request, or send the user to a URL.
+Definition `scopes` check verified `event.context.oauth` claims before invocation or application enumeration/completion. To serve some definitions without sign-in on an OAuth endpoint, set `anonymous: true` and mark them `public: true`; see [OAuth setup](references/oauth.md). Static metadata remains listed. To hide tools per caller (roles, plans, feature flags), give a tool `enabled: event => boolean` or the server `toolEnabled: (tool, event) => boolean` in `index.ts`; a tool is shown only when both allow it, hidden tools answer `Tool not found`, calls to them reach `mcp:auth` with `stage: 'enabled'`, and `definitions` stays full. Sensitive catalogs belong behind their own endpoint authentication. Do not trust client role headers or argument user IDs as identity.
 
-```typescript
-import { z } from 'zod'
+Native Nuxt middleware runs before MCP, and its context reaches handlers. `event.context.mcp` provides cancellation, progress, logging, and continuation data. Set `notifications: true` on the server to advertise list-changed/resource-updated support and keep `subscriptions/listen` streams open for `event.context.mcp.notifier` and `handler.notify`; the engine's `notify` function remains request-scoped. See [middleware](references/middleware.md).
 
-export default defineMcpTool({
-  name: 'create_release',
-  inputSchema: { name: z.string() },
-  handler: async ({ name }) => {
-    const elicit = useMcpElicitation()
+For server observability, use the `mcp:request`, `mcp:operation`, and `mcp:auth` Nitro hooks, or `observers` in `defineMcpServer` and `createMcpHandler`. OpenTelemetry server spans are on by default and go to the app's tracer provider; on Vercel they reach Vercel's tracing with nothing to install (the module registers `@vercel/otel` on the `vercel` preset when the app has it), and the project needs a sampling rule under Settings > Tracing. `evlog()` ships as an observer under `@nuxtjs/mcp-toolkit/evlog` and is on automatically with `evlog/nuxt`. Don't log `operation.arguments` or the raw `event` without redaction. See [middleware and hooks](references/middleware.md).
 
-    const result = await elicit.form({
-      message: `Pick a channel for "${name}"`,
-      schema: {
-        channel: z.enum(['stable', 'beta']).describe('Release channel'),
-      },
-    })
+## Client compatibility
 
-    if (result.action !== 'accept') return 'Cancelled.'
-    return `Released "${name}" on ${result.content.channel}.`
-  },
-})
-```
+Keep `era: 'dual'` to serve modern `2026-07-28` and 2025 Streamable HTTP clients. Do not claim every client supports every feature. Ordinary tools/resources/prompts work across both paths; input-required continuations require modern capabilities. Offer required values as ordinary arguments or clear instructions for older clients.
 
-- **Form mode**: pass a Zod raw shape, the response is validated and typed.
-- **URL mode**: `elicit.url({ message, url })` — opt-in per spec, gate with `elicit.supports('url')`.
-- **Confirm**: `await elicit.confirm('Continue?')` returns a boolean.
-- **Capability check**: `elicit.supports('form' | 'url')` — always `false` before init completes.
-- **Errors**: catch `McpElicitationError` (`code: 'unsupported' | 'invalid-schema' | 'invalid-response'`) to fall back when the client doesn't support elicitation.
-- Schema must be a **flat object of primitives** (string/number/boolean), enums, or string-enum arrays — nested objects are rejected by the spec.
+Use `mcpElicit`, `mcpElicitUrl`, `canRequestInput`, `inputRequired`, `getInputResponses`, `getElicitedContent`, and `getMissingInputs` from the shared engine. Validate resumed input. `defineRequestState` signs state, but does not encrypt it or make it single-use; bind authorization-sensitive state to verified identity.
 
-See [elicitation docs →](https://mcp-toolkit.nuxt.dev/advanced/elicitation)
+`session: true` enables legacy protocol sessions. Keep durable application state in storage keyed by verified identity. See [state](references/sessions.md).
 
----
+## Verify
 
-## Observability
+Use the DevTools MCP Inspector launcher or `@nuxtjs/mcp-toolkit/testing`. Test both `era: 'modern'` and `era: 'legacy'`, auth rejection, request context, and server-specific discovery. Build a real Nuxt fixture for integration, layers, streaming, and disconnect checks. See [testing](references/testing.md) and [troubleshooting](references/troubleshooting.md).
 
-### `useMcpLogger()`
+## Events (experimental)
 
-Split-channel logger: notify the connected client and capture structured wide events (powered by [evlog](https://evlog.dev) when installed — add it with your package manager; see the [Logging](https://mcp-toolkit.nuxt.dev/advanced/logging) guide).
+`defineMcpEvent` under `server/mcp/events/` serves the MCP Events extension (SEP-3415) with webhook and poll delivery. Read [events](references/events.md) before adding an event type, webhook storage, or a ChatGPT, eve, or AI SDK subscriber.
 
-```typescript
-export default defineMcpTool({
-  name: 'charge_card',
-  inputSchema: { userId: z.string(), amount: z.number().int() },
-  handler: async ({ userId, amount }) => {
-    const log = useMcpLogger('billing')
+## Skills (experimental)
 
-    // → server-side wide event (dev terminal + drains)
-    log.set({ user: { id: userId }, billing: { amount } })
-    log.event('charge_started', { amount })
-
-    // → MCP client (Inspector / Cursor / Claude)
-    await log.notify.info({ msg: 'starting charge', amount })
-
-    const receipt = await charge(userId, amount)
-    return `Charged ${amount}.`
-  },
-})
-```
-
-- **Client channel** (`log.notify`): `notify(level, data, logger?)` plus `notify.debug` / `notify.info` / `notify.warning` / `notify.error` shortcuts. Always resolves, never throws — respects the client's `logging/setLevel` per session. Works with or without `evlog`.
-- **Server channel** (requires `evlog` installed): `set(fields)` accumulates context onto the request's wide event; `event(name, fields?)` captures a discrete event; `evlog` exposes the full request logger. These throw `McpObservabilityNotEnabledError` when observability is off.
-- Wide events are auto-tagged with `mcp.transport`, `mcp.route`, `mcp.session_id`, `mcp.method`, `mcp.request_id`, and `mcp.tool` / `mcp.resource` / `mcp.prompt` based on the JSON-RPC payload (no user code required).
-- `mcp.logging` modes: omit (auto-detect — on if `evlog` installed), `true` / object (force on, throws at build if missing), `false` (force off — `notify` keeps working).
-
-#### Ship to a backend (drains)
-
-Ship every MCP wide event to **Axiom, Sentry, OTLP, HyperDX, Datadog, Better Stack, or PostHog** with a single Nitro plugin. Each adapter lives under `evlog/adapters/*` and is registered on the `evlog:drain` hook:
-
-```typescript [server/plugins/evlog-axiom.ts]
-import { createAxiomDrain } from 'evlog/adapters/axiom'
-
-export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hook('evlog:drain', createAxiomDrain())
-})
-```
-
-The hook is additive — register multiple drains in parallel. Custom drains are just `(ctx) => Promise<void>` registered on the same hook.
-
-See [evlog.dev →](https://evlog.dev) for the full list of adapters, env-var conventions, sampling, and redaction.
-
-See [logging docs →](https://mcp-toolkit.nuxt.dev/advanced/logging)
-
----
-
-## Review & Best Practices
-
-### MCP code review (agents & humans)
-
-When reviewing or modernizing `server/mcp/**`, walk through this list so implementations stay aligned with current toolkit behavior and Nuxt server typing.
-
-**Tool return values**
-
-- Prefer **direct returns**: `string`, `number`, `boolean`, plain objects, or arrays. The module wraps them into `CallToolResult` (JSON is pretty-printed for objects).
-- **Avoid deprecated helpers** unless you must support very old code: `textResult`, `jsonResult`, `errorResult` — migrate to direct values and `throw createError({ statusCode, message })` (or `throw new Error(...)`) for failures.
-- Reserve **full `CallToolResult`** (`content`, `structuredContent`, embedded resources, `isError`) for cases that need explicit MCP shapes.
-
-**Async context & server composables**
-
-- **`useMcpServer()`** needs `nitro.experimental.asyncContext: true` in `nuxt.config`. If TypeScript reports `Promise<McpServerHelper>` (common with server auto-imports), use `const mcp = await useMcpServer()` before `registerTool` / `removeTool` / etc.
-- **`useMcpSession()`** / **`useEvent()`**: await if the IDE or `vue-tsc` indicates a `Promise`; keep session and event usage inside tool, resource, or prompt handlers.
-
-**Hygiene**
-
-- Every **`await`** on a Promise-backed call in handlers (DB, `fetch`, composables that return promises).
-- **Zod**: required `.describe()` on schema fields for good model UX; use `inputExamples` for non-trivial shapes.
-- **Annotations**: set `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint` honestly.
-- Run **`pnpm eslint`** / **`nuxi typecheck`** on the app after refactors (catch deprecated APIs and missing `await` early).
-
-### Tool Checklist
-
-✅ Use kebab-case filenames
-✅ Add `.describe()` to all Zod fields
-✅ Return plain values or throw `createError` for failures (not deprecated `errorResult`)
-✅ Add caching for expensive ops
-✅ Clear, actionable descriptions
-✅ Validate all inputs
-✅ Add `annotations` (readOnlyHint, destructiveHint, etc.)
-✅ Add `inputExamples` for tools with optional/complex params
-✅ `nitro.experimental.asyncContext: true` when using `useMcpServer()`
-
-❌ Generic descriptions
-❌ Skip error handling
-❌ Expose sensitive data
-❌ No input validation
-❌ `textResult` / `jsonResult` / `errorResult` in new code (deprecated)
-
-### Resource Checklist
-
-✅ Descriptive URIs (`config:///app`)
-✅ Set appropriate MIME types
-✅ Enable caching when needed
-✅ Handle errors gracefully
-✅ Use URI templates for collections
-
-❌ Unclear URI schemes
-❌ Skip MIME types
-❌ Expose sensitive data
-❌ Return huge datasets without pagination
-
-### Prompt Checklist
-
-✅ Clear descriptions
-✅ Meaningful parameters
-✅ Default values where appropriate
-✅ Single, focused purpose
-✅ Reusable design
-
-❌ Overly complex
-❌ Skip descriptions
-❌ Mix multiple concerns
-
----
-
-## Troubleshooting
-
-### Auto-imports Not Working
-
-**Fix:**
-1. Check `modules: ['@nuxtjs/mcp-toolkit']` in config
-2. Restart dev server
-3. Files in `server/mcp/` directory?
-4. Run `pnpm nuxt prepare`
-
-### Endpoint Not Accessible
-
-**Fix:**
-1. Dev server running?
-2. Test: `curl http://localhost:3000/mcp`
-3. Check `enabled: true` in config
-4. Review server logs
-
-### Validation Errors
-
-**Fix:**
-- Required fields provided?
-- Types match schema?
-- Use `.optional()` for optional fields
-- Enum values exact match?
-
-### Tool Not Discovered
-
-**Fix:**
-- File extension `.ts` or `.js`?
-- Using `export default`?
-- File in correct directory?
-- Restart dev server
-
-See [detailed troubleshooting →](./references/troubleshooting.md)
-
----
-
-## Testing with Evals
-
-### Setup
-
-```bash
-pnpm add -D evalite vitest @ai-sdk/mcp ai
-```
-
-Add to `package.json`:
-```json
-{
-  "scripts": {
-    "eval": "evalite",
-    "eval:ui": "evalite watch"
-  }
-}
-```
-
-### Basic Test
-
-Create `test/mcp.eval.ts`:
-```typescript
-import { experimental_createMCPClient as createMCPClient } from '@ai-sdk/mcp'
-import { generateText } from 'ai'
-import { evalite } from 'evalite'
-import { toolCallAccuracy } from 'evalite/scorers'
-
-evalite('MCP Tool Selection', {
-  data: async () => [
-    {
-      input: 'Calculate BMI for 70kg 1.75m',
-      expected: [{
-        toolName: 'bmi-calculator',
-        input: { weight: 70, height: 1.75 },
-      }],
-    },
-  ],
-  task: async (input) => {
-    const mcp = await createMCPClient({
-      transport: { type: 'http', url: 'http://localhost:3000/mcp' },
-    })
-    try {
-      const result = await generateText({
-        model: 'openai/gpt-4o',
-        prompt: input,
-        tools: await mcp.tools(),
-      })
-      return result.toolCalls ?? []
-    }
-    finally {
-      await mcp.close()
-    }
-  },
-  scorers: [
-    ({ output, expected }) => toolCallAccuracy({
-      actualCalls: output,
-      expectedCalls: expected,
-    }),
-  ],
-})
-```
-
-### Running
-
-```bash
-# Start server
-pnpm dev
-
-# Run tests (in another terminal)
-pnpm eval
-
-# Or with UI
-pnpm eval:ui  # http://localhost:3006
-```
-
-See [detailed testing guide →](./references/testing.md)
-
----
-
-## Quick Reference
-
-### Common Commands
-
-```bash
-# Setup
-npx nuxt module add mcp-toolkit
-
-# Dev
-pnpm dev
-
-# Test endpoint
-curl http://localhost:3000/mcp
-
-# Regenerate types
-pnpm nuxt prepare
-
-# Run evals
-pnpm eval
-```
-
-### Configuration
-
-```typescript
-// nuxt.config.ts
-export default defineNuxtConfig({
-  mcp: {
-    name: 'My Server',
-    route: '/mcp',
-    enabled: true,
-    dir: 'mcp',
-  },
-})
-```
-
-### Debug Tools
-
-- **DevTools**: Shift+Alt+D → MCP tab
-- **Logs**: Check terminal
-- **curl**: Test endpoint
-
-## Learn More
-
-- [Documentation](https://mcp-toolkit.nuxt.dev/)
-- [Tools Guide](https://mcp-toolkit.nuxt.dev/tools/overview)
-- [Resources Guide](https://mcp-toolkit.nuxt.dev/resources/overview)
-- [Prompts Guide](https://mcp-toolkit.nuxt.dev/prompts/overview)
-- [MCP Protocol](https://modelcontextprotocol.io/)
+A server serves Agent Skills over MCP (SEP-2640) with no extension file. Put each skill in its own directory under `server/mcp/skills/<path>/` with a `SKILL.md` whose frontmatter has `name` (lowercase, matching the directory) and `description`; supporting files sit beside it. To serve skills kept elsewhere, such as a repository's `skills/` or `.agents/skills/`, set `mcp: { skills: ['skills', '.agents/skills'] }` (root-relative) instead of symlinking. The folder is inlined at build time and a broken skill fails the build with `mcp.INVALID_SKILL`. For skills that depend on the caller, return `[{ path, files }]` from `defineMcpServer({ skills: (event) => ... })`; files are strings or `Uint8Array`, and `SKILL.md` carries its own frontmatter. Do not compute digests, listings or `skill://` resources yourself, and do not install the SDK's `SkillsExtension`: the toolkit serves `skills/list`, `skills/get`, directory reads and file reads on both engines. Docs: `/core/skills`.

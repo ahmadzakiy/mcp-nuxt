@@ -6,6 +6,14 @@ export type DocumentationEntry = {
   keyName: string;
   section: string;
   description: string;
+  path?: string; // folder path in pixel-hub (blocks/templates)
+  pages?: string; // entry file relative to the folder (templates, e.g. CLAUDE.md)
+  files?: string; // comma-separated source files (blocks)
+  keywords?: string; // comma-separated synonyms for fuzzy search
+  components?: string; // comma-separated Pixel components used
+  product?: string; // Mekari product (Jurnal, Qontak, Enterprise, General)
+  layout?: string; // layout shell structure
+  framework?: string; // vue or nuxt (templates)
 };
 
 const slugify = (value: string) =>
@@ -24,6 +32,30 @@ export const toSearchQuery = (value: string, stripPattern: RegExp) => ({
   slugName: slugify(value),
   keyName: toSearchKey(value, stripPattern)
 });
+
+const ANNOTATION_KEYS = [
+  "Path",
+  "Pages",
+  "Files",
+  "Description",
+  "Keywords",
+  "Components",
+  "Product",
+  "Layout",
+  "Framework"
+] as const;
+type AnnotationKey = (typeof ANNOTATION_KEYS)[number];
+
+function parseAnnotationLine(
+  line: string
+): { key: AnnotationKey; value: string } | null {
+  for (const key of ANNOTATION_KEYS) {
+    if (line.startsWith(`${key}:`)) {
+      return { key, value: line.slice(key.length + 1).trim() };
+    }
+  }
+  return null;
+}
 
 export const buildDocumentationIndex = ({
   fileContent,
@@ -48,56 +80,79 @@ export const buildDocumentationIndex = ({
       }
 
       const rawName = firstLine.slice(headerPrefix.length).trim();
+
+      const annotations: Partial<Record<Lowercase<AnnotationKey>, string>> =
+        {};
+      for (const line of lines.slice(1)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const parsed = parseAnnotationLine(trimmed);
+        if (parsed) {
+          annotations[parsed.key.toLowerCase() as Lowercase<AnnotationKey>] =
+            parsed.value;
+        }
+      }
+
+      // Use the Description: field, or the first plain line of the section
       const description =
+        annotations.description ||
         lines
           .slice(1)
-          .map((line) => line.trim())
-          .find((line) => line.length > 0 && !line.startsWith("#")) || "";
+          .map((l) => l.trim())
+          .find(
+            (l) => l.length > 0 && !l.startsWith("#") && !parseAnnotationLine(l)
+          ) ||
+        "";
 
       return {
         rawName,
         slugName: slugify(rawName),
         keyName: toSearchKey(rawName, keyStripPattern),
         section,
-        description
+        description,
+        path: annotations.path,
+        pages: annotations.pages,
+        files: annotations.files,
+        keywords: annotations.keywords,
+        components: annotations.components,
+        product: annotations.product,
+        layout: annotations.layout,
+        framework: annotations.framework
       };
     })
     .filter((entry): entry is DocumentationEntry => entry !== null);
 };
 
-export const findBestMatches = <
-  T extends { slugName: string; keyName: string }
->(
+export const findBestMatches = <T extends { slugName: string; keyName: string }>(
   entries: T[],
   query: { slugName: string; keyName: string },
   { limit = 10 }: { limit?: number } = {}
 ) => {
-  const exact = entries.find((entry) => {
-    return entry.slugName === query.slugName || entry.keyName === query.keyName;
-  });
+  const exact = entries.find(
+    (entry) =>
+      entry.slugName === query.slugName || entry.keyName === query.keyName
+  );
 
   if (exact) {
     return [exact];
   }
 
-  const startsWith = entries.filter((entry) => {
-    return (
+  const startsWith = entries.filter(
+    (entry) =>
       entry.slugName.startsWith(query.slugName) ||
       entry.keyName.startsWith(query.keyName)
-    );
-  });
+  );
 
   if (startsWith.length > 0) {
     return startsWith.slice(0, limit);
   }
 
   return entries
-    .filter((entry) => {
-      return (
+    .filter(
+      (entry) =>
         entry.slugName.includes(query.slugName) ||
         entry.keyName.includes(query.keyName)
-      );
-    })
+    )
     .slice(0, limit);
 };
 
@@ -106,21 +161,17 @@ export const isListAllIntent = (query: string, singularType: string) => {
   const pluralType = `${singularType}s`;
   const typePattern = new RegExp(`\\b(${singularType}|${pluralType})\\b`);
 
-  // "all" shorthand on its own
-  if (normalized === "all") return true;
+  if (normalized === "" || normalized === "all") return true;
 
-  // Contains "all" or "every" + the type word anywhere in query
-  // e.g. "get all components", "give me every component", "all available components"
+  // "get all components", "give me every component", "all available components"
   if (/\b(all|every)\b/.test(normalized) && typePattern.test(normalized))
     return true;
 
-  // Short verb-only form without "all": "list components", "show the patterns", "fetch available templates"
+  // "list components", "show the templates", "fetch available blocks"
   const shortIntentPattern = new RegExp(
     `^(list|show|get|fetch|display|find)\\s+(all\\s+|the\\s+|available\\s+)?(${singularType}|${pluralType})$`
   );
-  if (shortIntentPattern.test(normalized)) return true;
-
-  return false;
+  return shortIntentPattern.test(normalized);
 };
 
 export const findBestMatchesFuzzy = <T extends DocumentationEntry>(
@@ -135,7 +186,11 @@ export const findBestMatchesFuzzy = <T extends DocumentationEntry>(
     keys: [
       { name: "rawName", weight: 2 },
       { name: "slugName", weight: 1.5 },
+      { name: "keywords", weight: 1.5 },
       { name: "keyName", weight: 1 },
+      { name: "components", weight: 1 },
+      { name: "product", weight: 1 },
+      { name: "framework", weight: 1 },
       { name: "description", weight: 0.5 }
     ],
     useTokenSearch: tokenSearch,
@@ -153,4 +208,40 @@ export const findBestMatchesFuzzy = <T extends DocumentationEntry>(
 
   // Fallback to exact/prefix/includes matching
   return findBestMatches(entries, toSearchQuery(normalizedQuery, /[-/]/g));
+};
+
+const entryWords = (entry: DocumentationEntry) =>
+  new Set(
+    [entry.rawName, entry.product, entry.framework, entry.keywords]
+      .join(" ")
+      .toLowerCase()
+      .split(/[\s,-]+/)
+      .filter(Boolean)
+  );
+
+/**
+ * For a fuzzy match list, pick one entry or return null when the caller must
+ * refine: the only match, an exact name hit, or the only entry that contains
+ * every query word ("jurnal vue" → jurnal-starter, not jurnal-starter-nuxt).
+ */
+export const pickSingleMatch = <T extends DocumentationEntry>(
+  matches: T[],
+  query: string
+): T | null => {
+  if (matches.length === 1) return matches[0];
+  const q = query.trim().toLowerCase();
+  const exact = matches.find(
+    (m) =>
+      m.rawName.toLowerCase() === q ||
+      m.slugName === q.replace(/\s+/g, "-") ||
+      m.keyName === q.replace(/[\s-]/g, "")
+  );
+  if (exact) return exact;
+
+  const words = q.split(/[\s,-]+/).filter(Boolean);
+  const covering = matches.filter((m) => {
+    const known = entryWords(m);
+    return words.every((word) => known.has(word));
+  });
+  return covering.length === 1 ? covering[0] : null;
 };

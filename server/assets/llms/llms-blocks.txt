@@ -1,0 +1,332 @@
+# Block: enterprise-data-table
+Title: Enterprise Data Table
+Description: Full-featured data table with sticky header, column resize, column pin to left/right, row selection with checkboxes, and pagination. Built for enterprise admin and internal tools.
+Product: enterprise
+Keywords: table, data-table, enterprise, pagination, sticky, column-resize, column-pin, checkbox, selection
+Path: blocks/enterprise-data-table
+Files: EnterpriseDataTable.vue, EnterpriseTable.vue, TableHeaderCell.vue, TablePagination.vue, TableStickyContainer.vue, types.ts, composables/useStickyTableHeader.ts, composables/useTableColumns.ts
+Dependencies: @mekari/pixel3
+
+# Block: enterprise-display-multi-level-nav
+Title: Enterprise Multi-Level Navigation
+Description: Horizontal top navbar with multi-level dropdown menus. Supports grouped items, icons, active state detection via vue-router, and hover-triggered dropdowns with smooth transitions.
+Product: enterprise
+Keywords: nav, navigation, multi-level, dropdown, header, enterprise, menu
+Path: blocks/enterprise-display-multi-level-nav
+Files: MainNav.vue, MenuItem.vue, DropdownTransition.vue, menus.ts
+Dependencies: @mekari/pixel3, vue-router
+
+# Block: enterprise-layout-default
+Title: Enterprise
+Description: Full enterprise application shell: top header with Mekari logo, universal search (⌘K), quick actions, icon buttons, and user profile; horizontal main-nav with mega-dropdown menus; collapsible left sidebar for sub-navigation; and a right AI assistant panel. Includes a complete sales-invoices data-view page with summary cards, tabs, EnterpriseTable (sticky header, column pinning, resize, row selection, pagination), filter bar, Ask AI button, column settings, and export.
+Product: enterprise
+Keywords: layout, app shell, header, navigation, sidebar, enterprise, data table, table, universal search, AI assistant, sales invoices
+Path: blocks/enterprise-layout-default
+Files: EnterpriseLayout.vue, layout/BaseLayout.vue, layout/HeaderBar.vue, layout/QuickActions.vue, layout/QuickSearch.vue, layout/UserProfile.vue, layout/MainNav.vue, layout/MenuItem.vue, layout/menus.ts, layout/PageContent.vue, layout/PageHeader.vue, layout/PageLeftSidebar.vue, layout/PageMain.vue, layout/PageRightSidebar.vue, layout/PageShell.vue, layout/PageToggleButton.vue, layout/SideMenu.vue, layout/SideMenuAI.vue, layout/SideMenuItem.vue, shared/AskAiButton.vue, shared/DropdownTransition.vue, shared/IconButton.vue, shared/MekariSuperpLogo.vue, shared/SearchInput.vue, data-view/ColumnSettings.vue, data-view/ExportButton.vue, data-view/SummaryCardItem.vue, data-view/SummaryCards.vue, table/EnterpriseTable.vue, table/TableHeaderCell.vue, table/TablePagination.vue, table/TableStickyContainer.vue, table/types.ts, universal-search/UniversalSearch.vue, universal-search/SearchInput.vue, universal-search/SearchResultItem.vue, universal-search/SearchResultCategory.vue, universal-search/SearchScopeTabs.vue, universal-search/AISuggestion.vue, universal-search/RecentSearches.vue, universal-search/types.ts, composables/useAppSidebar.ts, composables/useStickyTableHeader.ts, composables/useTableColumns.ts, composables/useUniversalSearch.ts
+Dependencies: @mekari/pixel3
+
+# Block: general-data-floating-bulk-action-advanced
+Title: Floating Bulk Action — Advanced
+Description: Draggable floating action bar for bulk operations, with selection count, select-all/clear-all text link, and an Actions popover menu.
+Product: general
+Keywords: floating, bulk-action, toolbar, drag, selection, popover
+Path: blocks/general-data-floating-bulk-action-advanced
+Files: FloatingBulkAction.vue
+Dependencies: @mekari/pixel3, @neodrag/vanilla
+
+# Block: general-data-floating-bulk-action-default
+Title: Floating Bulk Action — Default
+Description: Draggable floating action bar for bulk operations, with a label, a text link, and a primary/secondary action group.
+Product: general
+Keywords: floating, bulk-action, toolbar, drag, selection
+Path: blocks/general-data-floating-bulk-action-default
+Files: FloatingBulkAction.vue
+Dependencies: @mekari/pixel3, @neodrag/vanilla
+
+# Block: general-data-table
+Title: Data Table
+Description: A comprehensive data table with integrated filter bar, search functionality, and pagination for displaying and managing tabular data.
+Product: general
+Keywords: table, data, grid, list, rows, columns, filter, pagination
+Path: blocks/general-data-table
+Files: Table.vue, FilterBar.vue, Pagination.vue, PopoverSelectAction.vue, PopoverSelectStatus.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-beaker
+Title: General Beaker
+Description: Visual status indicator rows for quota/limit items — circular progress or icon, label, value, and a chevron affordance. Variants cover transactional, warning, danger, and non-transactional (brand) states.
+Product: general
+Keywords: beaker, status, quota, indicator, progress, warning, danger, display
+Path: blocks/general-display-beaker
+Files: Beaker.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-description-list
+Title: General Description List
+Description: Key-value description list showcasing the Pixel description list pattern: plain text rows, copyable value with tooltip, label with info tooltip, and multi-line value — suited for detail views and record summaries.
+Product: general
+Keywords: description-list, detail, key-value, record, reimbursement, display
+Path: blocks/general-display-description-list
+Files: DescriptionList.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-empty-state
+Title: General Empty State
+Description: Blank-slate illustrated empty state for lists and sections that have never had data. Shows a 3D illustration, a descriptive title, helper text pointing at the action, and an optional primary CTA button.
+Product: general
+Keywords: empty, blank-slate, no-data, illustration, first-time, zero-state
+Path: blocks/general-display-empty-state
+Files: EmptyState.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-server-feedback-maintenance
+Title: Server Feedback — Under Maintenance
+Description: Full-page illustrated state shown when the app or server is temporarily down for scheduled maintenance. Shows a 3D illustration, title, apology helper text, and a retry CTA.
+Product: general
+Keywords: maintenance, under-maintenance, server-feedback, downtime, scheduled-maintenance, error-state, illustration, retry
+Path: blocks/general-display-server-feedback-maintenance
+Files: UnderMaintenance.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-stepper-bar
+Title: Stepper — Bar
+Description: Compact stepper showing the active step's number, label, and description above a segmented progress bar representing overall completion. Steps and current position are configurable via props. Use this variant for more than 5 steps; for fewer steps use the 'Stepper (Circle / Default)' variant instead.
+Product: general
+Keywords: stepper, progress, steps, wizard, progress bar, display
+Path: blocks/general-display-stepper-bar
+Files: Stepper.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-stepper-default
+Title: Stepper — Default
+Description: Horizontal progress stepper with completed (checkmark), current (highlighted), and upcoming states connected by a progress line. Steps and current position are configurable via props. Use this variant for 5 steps or fewer; for more steps use the 'Stepper (Bar)' variant instead.
+Product: general
+Keywords: stepper, progress, steps, wizard, onboarding, display
+Path: blocks/general-display-stepper-default
+Files: Stepper.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-summary-box
+Title: Summary Box
+Description: A component for displaying summary information in a card-like format.
+Product: general
+Keywords: display, summary, box, card
+Path: blocks/general-display-summary-box
+Files: SummaryBox.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-display-switch-product
+Title: Switch Product
+Description: A product switcher, allowing users to switch between different Mekari products.
+Product: general
+Keywords: navigation, switch, product, app, drawer, menu
+Path: blocks/general-display-switch-product
+Files: SwitchProduct.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-first-run
+Title: First Run — Feature Intro
+Description: Welcome page for a feature's first-run state: hero with illustration and primary CTA, a short numbered walkthrough, and a help footer. Hero, copy, and thumbnails are sample content — swap them for your own.
+Product: general
+Keywords: first run, onboarding, welcome, empty state, paywall, feature intro, getting started
+Path: blocks/general-first-run
+Files: FirstRun.vue, sparks.png, qontak-logo.svg, hero-person.png, hero-icon.png, step-1.svg, step-2.svg
+Dependencies: @mekari/pixel3
+
+# Block: general-form-advance-datepicker
+Title: Advance Datepicker
+Description: A period picker combining time-range shortcuts (Today, Last 7 days) with day, week, month, year and custom range date pickers in one popover.
+Product: general
+Keywords: date-picker, datepicker, period, time-range, calendar, popover, form, general
+Path: blocks/general-form-advance-datepicker
+Files: AdvanceDatepicker.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-utils
+
+# Block: general-form-form
+Title: General Form
+Description: Multi-section form showcasing core Pixel form components: text input, input with addon, date picker, select, textarea, and file upload — with helper text, required fields, and a footer action bar.
+Product: general
+Keywords: form, request, reimbursement, datepicker, select, upload, textarea
+Path: blocks/general-form-form
+Files: Form.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-form-input-addon
+Title: Input Addon
+Description: A form input component with additional functionality.
+Product: general
+Keywords: form, input, addon, functionality
+Path: blocks/general-form-input-addon
+Files: InputAddon.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-utils
+
+# Block: general-form-input-otp
+Title: Input OTP
+Description: A form input component for entering one-time passwords.
+Product: general
+Keywords: form, input, otp, password
+Path: blocks/general-form-input-otp
+Files: InputOTP.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-form-modal-confirmation
+Title: Modal Confirmation
+Description: Confirmation modal for destructive and non-destructive actions. Includes header with a consequence-framed title, body copy, Cancel (ghost) + action button (danger or primary), loading state during async confirmation, and success/error toast on completion.
+Product: general
+Keywords: confirm, modal, dialog, destructive, delete, confirmation, alert
+Path: blocks/general-form-modal-confirmation
+Files: ModalConfirmation.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-form-popover-select
+Title: Popover Select
+Description: Popover select component with default styling and behavior, allowing users to choose from a list of options in a popover interface.
+Product: general
+Keywords: popover, select, input, dropdown
+Path: blocks/general-form-popover-select
+Files: PopoverSelect.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system, @mekari/pixel3-utils
+
+# Block: general-layout-mekari-screen-boxed
+Title: Mekari Screen — Boxed
+Description: Full application shell with fixed navbar, collapsible sidebar, and a boxed grid content area.
+Product: general
+Keywords: layout, navbar, sidebar, mekari-screen, navigation, general
+Path: blocks/general-layout-mekari-screen-boxed
+Files: GeneralLayout.vue, GeneralLayoutBoxed.vue, GeneralLayoutChildMenu.vue, GeneralLayoutTabs.vue, BaseLayout.vue, usePixelLayout.ts, useAppThemeSwitcher.ts, menus.ts, types.ts, PixelNavbar.vue, PixelSidebar.vue, PixelSidebarChild.vue, SidebarItem.vue, SidebarItemWithChild.vue, SidebarChildItem.vue, SidebarChildItemAccordion.vue, SidebarMobile.vue, SelectApp.vue, QuickAction.vue, Notification.vue, Referral.vue, SwitchAccount.vue, SwitchApp.vue, SwitchAppItem.vue, NotificationContent.vue, notification.png, SwitchAccountContent.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system
+
+# Block: general-layout-mekari-screen-child-menu
+Title: Mekari Screen — Child Menu
+Description: Full application shell with fixed navbar, collapsible sidebar, and an expandable child menu panel for multi-level navigation.
+Product: general
+Keywords: layout, navbar, sidebar, mekari-screen, navigation, general
+Path: blocks/general-layout-mekari-screen-child-menu
+Files: GeneralLayout.vue, GeneralLayoutBoxed.vue, GeneralLayoutChildMenu.vue, GeneralLayoutTabs.vue, BaseLayout.vue, usePixelLayout.ts, useAppThemeSwitcher.ts, menus.ts, types.ts, PixelNavbar.vue, PixelSidebar.vue, PixelSidebarChild.vue, SidebarItem.vue, SidebarItemWithChild.vue, SidebarChildItem.vue, SidebarChildItemAccordion.vue, SidebarMobile.vue, SelectApp.vue, QuickAction.vue, Notification.vue, Referral.vue, SwitchAccount.vue, SwitchApp.vue, SwitchAppItem.vue, NotificationContent.vue, notification.png, SwitchAccountContent.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system
+
+# Block: general-layout-mekari-screen-default
+Title: Mekari Screen — Default
+Description: Full application shell with fixed navbar, collapsible sidebar, and a default page area with title and action button.
+Product: general
+Keywords: layout, navbar, sidebar, mekari-screen, navigation, general
+Path: blocks/general-layout-mekari-screen-default
+Files: GeneralLayout.vue, GeneralLayoutBoxed.vue, GeneralLayoutChildMenu.vue, GeneralLayoutTabs.vue, BaseLayout.vue, usePixelLayout.ts, useAppThemeSwitcher.ts, menus.ts, types.ts, PixelNavbar.vue, PixelSidebar.vue, PixelSidebarChild.vue, SidebarItem.vue, SidebarItemWithChild.vue, SidebarChildItem.vue, SidebarChildItemAccordion.vue, SidebarMobile.vue, SelectApp.vue, QuickAction.vue, Notification.vue, Referral.vue, SwitchAccount.vue, SwitchApp.vue, SwitchAppItem.vue, NotificationContent.vue, notification.png, SwitchAccountContent.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system
+
+# Block: general-layout-mekari-screen-tabs
+Title: Mekari Screen — Tabs
+Description: Full application shell with fixed navbar, collapsible sidebar, and a default page area with title, tabs section and action button.
+Product: general
+Keywords: layout, navbar, sidebar, mekari-screen, navigation, general
+Path: blocks/general-layout-mekari-screen-tabs
+Files: GeneralLayout.vue, GeneralLayoutBoxed.vue, GeneralLayoutChildMenu.vue, GeneralLayoutTabs.vue, BaseLayout.vue, usePixelLayout.ts, useAppThemeSwitcher.ts, menus.ts, types.ts, PixelNavbar.vue, PixelSidebar.vue, PixelSidebarChild.vue, SidebarItem.vue, SidebarItemWithChild.vue, SidebarChildItem.vue, SidebarChildItemAccordion.vue, SidebarMobile.vue, SelectApp.vue, QuickAction.vue, Notification.vue, Referral.vue, SwitchAccount.vue, SwitchApp.vue, SwitchAppItem.vue, NotificationContent.vue, notification.png, SwitchAccountContent.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system
+
+# Block: general-layout-page-header-backlink
+Title: Page Header — Backlink
+Description: A page header block with title, back button, breadcrumb navigation, and action button.
+Product: general
+Keywords: layout, header, back, navigation
+Path: blocks/general-layout-page-header-backlink
+Files: PageHeader.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-layout-page-header-badge
+Title: Page Header — Badge
+Description: A simple page header block with title wrap with badge status, breadcrumb navigation and action buttons.
+Product: general
+Keywords: layout, header, breadcrumb, navigation
+Path: blocks/general-layout-page-header-badge
+Files: PageHeader.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-layout-page-header-default
+Title: Page Header — Default
+Description: A simple page header block with title breadcrumb navigation and action buttons.
+Product: general
+Keywords: layout, header, breadcrumb, navigation
+Path: blocks/general-layout-page-header-default
+Files: PageHeader.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-layout-pagination-default
+Title: Pagination — Default
+Description: A full-featured pagination block with configurable rows per page and navigation controls.
+Product: general
+Keywords: layout, navigation, pagination
+Path: blocks/general-layout-pagination-default
+Files: Pagination.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-layout-pagination-minimal
+Title: Pagination — Minimal
+Description: A minimal pagination block showing only essential navigation controls.
+Product: general
+Keywords: layout, navigation, pagination
+Path: blocks/general-layout-pagination-minimal
+Files: Pagination.vue
+Dependencies: @mekari/pixel3
+
+# Block: general-layout-tabs-with-overflow
+Title: Tabs With Overflow
+Description: A tab strip that shows as many tabs as fit on one line and moves the rest into a searchable overflow menu, instead of scrolling horizontally.
+Product: general
+Keywords: tabs, overflow, responsive, navigation, popover, layout, general
+Path: blocks/general-layout-tabs-with-overflow
+Files: TabsWithOverflow.vue, TabsOverflowMenu.vue, useTabOverflow.ts, types.ts
+Dependencies: @mekari/pixel3
+
+# Block: jurnal-display-activity-log
+Title: Jurnal Activity Log
+Description: Slide-in drawer for displaying activity history. Triggered by a toolbar button, opens a right-side drawer with a close button and slotted content for log entries.
+Product: jurnal
+Keywords: activity, log, history, drawer, jurnal, audit
+Path: blocks/jurnal-display-activity-log
+Files: JurnalActivityLog.vue
+Dependencies: @mekari/pixel3
+
+# Block: jurnal-layout-default
+Title: Jurnal
+Description: Full Jurnal application shell with fixed navbar (Jurnal logo, quick action, notification, activity log, app switcher, account switcher), collapsible sidebar with Jurnal menus, and a default page content area.
+Product: jurnal
+Keywords: layout, navbar, sidebar, app shell, navigation, jurnal
+Path: blocks/jurnal-layout-default
+Files: JurnalLayout.vue, JurnalLayoutSettings.vue, JurnalBaseLayout.vue, JurnalActivityLog.vue, menus.ts, types.ts, usePixelLayout.ts, useAppThemeSwitcher.ts, PixelNavbar.vue, PixelSidebar.vue, PixelSidebarChild.vue, SidebarItem.vue, SidebarItemWithChild.vue, SidebarChildItem.vue, SidebarChildItemAccordion.vue, SidebarMobile.vue, QuickAction.vue, Notification.vue, NotificationContent.vue, Referral.vue, SwitchAccount.vue, SwitchAccountContent.vue, SwitchApp.vue, SwitchAppItem.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system
+
+# Block: qontak-form-popover-select-assignee
+Title: Popover Select — Assignee
+Description: Two-level team → member selector for assigning conversations in Qontak.
+Product: qontak
+Keywords: popover, select, assignee, team, input, qontak
+Path: blocks/qontak-form-popover-select-assignee
+Files: PopoverSelectAssignee.vue
+Dependencies: @mekari/pixel3, @mekari/pixel3-styled-system, @mekari/pixel3-utils
+
+# Block: talenta-form-select-order-default
+Title: Select Order — Default
+Description: A column selection and ordering component with drag-and-drop reordering and checkbox selection.
+Product: talenta
+Keywords: form, select, order, drag, reorder, column, checkbox
+Path: blocks/talenta-form-select-order-default
+Files: SelectOrder.vue
+Dependencies: @mekari/pixel3, vue-draggable-plus
+
+# Block: talenta-form-select-order-fixed-position
+Title: Select Order — Fixed Position
+Description: A column selection and ordering component with drag-and-drop reordering, fixed position columns, and checkbox selection.
+Product: talenta
+Keywords: form, select, order, drag, reorder, column, checkbox
+Path: blocks/talenta-form-select-order-fixed-position
+Files: SelectOrder.vue
+Dependencies: @mekari/pixel3, vue-draggable-plus
+
+# Block: talenta-form-select-search
+Title: Select — With Search
+Description: A select dropdown form component with a built-in search input, popover list, and checkmark indicator for the selected item.
+Product: talenta
+Keywords: form, select, dropdown, popover, search, filter
+Path: blocks/talenta-form-select-search
+Files: SelectSearch.vue
+Dependencies: @mekari/pixel3

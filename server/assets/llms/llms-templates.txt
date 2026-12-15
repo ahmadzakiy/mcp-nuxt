@@ -1,0 +1,71 @@
+# Template: enterprise-starter
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: Enterprise
+Framework: vue
+Keywords: enterprise, vue, starter, pixel, mekari, vite, data, table, sidebar, multi-level navigation, internal tool, admin
+Path: templates/enterprise-starter
+Pages: CLAUDE.md
+
+# Template: enterprise-starter-nuxt
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: Enterprise
+Framework: nuxt
+Keywords: enterprise, nuxt, starter, pixel, mekari, ssr, file-based routing, data, table, sidebar, multi-level navigation, internal tool, admin
+Path: templates/enterprise-starter-nuxt
+Pages: CLAUDE.md
+
+# Template: general-starter
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: General
+Framework: vue
+Keywords: general, vue, starter, pixel, mekari, vite, minimal, flexible, sidebar, navbar, layout, internal tool
+Path: templates/general-starter
+Pages: CLAUDE.md
+
+# Template: general-starter-nuxt
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: General
+Framework: nuxt
+Keywords: general, nuxt, starter, pixel, mekari, ssr, file-based routing, minimal, flexible, sidebar, navbar, layout, internal tool
+Path: templates/general-starter-nuxt
+Pages: CLAUDE.md
+
+# Template: jurnal-starter
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: Jurnal
+Framework: vue
+Keywords: jurnal, vue, starter, pixel, mekari, vite, dashboard, sidebar, navbar, activity log, pinia, i18n
+Path: templates/jurnal-starter
+Pages: CLAUDE.md
+
+# Template: jurnal-starter-nuxt
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: Jurnal
+Framework: nuxt
+Keywords: jurnal, nuxt, starter, pixel, mekari, ssr, file-based routing, dashboard, sidebar, navbar, activity log, pinia, i18n
+Path: templates/jurnal-starter-nuxt
+Pages: CLAUDE.md
+
+# Template: qontak-starter
+Description: Vue 3 starter using the Mekari Pixel Qontak chat layout (Qontak-branded navbar + inbox sidebar). Use this file as the source of truth for conventions in this kit.
+Product: Qontak
+Framework: vue
+Keywords: qontak, vue, starter, pixel, mekari, vite, chat, inbox, messaging, crm, two-column, sidebar
+Path: templates/qontak-starter
+Pages: CLAUDE.md
+
+# Template: qontak-starter-nuxt
+Description: Nuxt 4 SPA — UI prototype for Mekari Qontak using the Mekari Pixel Qontak chat layout (Qontak-branded navbar + inbox sidebar). Use this file as the source of truth for conventions in this kit.
+Product: Qontak
+Framework: nuxt
+Keywords: qontak, nuxt, starter, pixel, mekari, ssr, file-based routing, chat, inbox, messaging, crm, two-column, sidebar
+Path: templates/qontak-starter-nuxt
+Pages: CLAUDE.md
+
+# Template: talenta-starter
+Description: > Maintainers: edit only CLAUDE.md. Run bun gen-agent-rules to sync .windsurfrules and .cursor/rules/pixel-conventions.mdc.
+Product: General
+Framework: vue
+Keywords: general, vue, starter, pixel, mekari, vite, minimal, flexible, sidebar, navbar, layout, internal tool
+Path: templates/talenta-starter
+Pages: CLAUDE.md

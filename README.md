@@ -156,7 +156,11 @@ mcp-nuxt/
   - development: `http://localhost:3200`
   - production: `https://pixel-mcp.netlify.app`
 
-> Netlify requires the `NUXT_` prefixed variants.
+> Netlify reads only the `NUXT_` prefixed variants at runtime.
+
+API keys are read only at runtime from `NUXT_OPENROUTER_API_KEY` and
+`NUXT_AI_GATEWAY_API_KEY`, locally from `.env` too, so they are never baked
+into the build. On Netlify, mark them as secret and scope them to Functions.
 
 ## VS Code MCP Setup
 

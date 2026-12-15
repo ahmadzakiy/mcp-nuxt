@@ -192,6 +192,7 @@ pnpm sync
 - Chat provider is chosen by `NUXT_AI_PROVIDER`: `gateway` (default) or `openrouter`
 - Netlify env vars for `gateway`: `NUXT_AI_GATEWAY_API_KEY`, optionally `NUXT_AI_GATEWAY_MODEL`
 - Netlify env vars for `openrouter`: `NUXT_OPENROUTER_API_KEY`, optionally `NUXT_OPENROUTER_MODEL` (uses `@ai-sdk/openai-compatible`)
+- API keys have no `process.env` fallback in `nuxt.config.ts`: set them only as `NUXT_*` (also in `.env`) so they never end up in the build output
 
 ## Skill References
 

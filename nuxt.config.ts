@@ -6,12 +6,14 @@ export default defineNuxtConfig({
     enabled: process.env.NODE_ENV === "development"
   },
   runtimeConfig: {
+    // API keys are set only at runtime through NUXT_OPENROUTER_API_KEY and
+    // NUXT_AI_GATEWAY_API_KEY, so they never end up in the build output.
     // "gateway" (AI Gateway) or "openrouter"
     aiProvider: process.env.AI_PROVIDER || "gateway",
-    openrouterApiKey: process.env.OPENROUTER_API_KEY || "",
+    openrouterApiKey: "",
     openrouterModel:
       process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4-flash",
-    aiGatewayApiKey: process.env.AI_GATEWAY_API_KEY || "",
+    aiGatewayApiKey: "",
     aiGatewayBaseUrl: process.env.AI_GATEWAY_BASE_URL || "",
     aiGatewayModel:
       process.env.AI_GATEWAY_MODEL || "deepseek/deepseek-v4-flash",

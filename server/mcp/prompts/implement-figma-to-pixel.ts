@@ -1,12 +1,10 @@
 import { z } from "zod";
 
 export default defineMcpPrompt({
-  name: "implement-figma-to-pixel",
   title: "Implement Figma Design with Pixel 3",
   description:
     "Convert Figma design to Vue component using Pixel 3 design system.",
-
-  inputSchema: {
+  inputSchema: z.object({
     figmaLink: z
       .string()
       .describe(
@@ -18,20 +16,12 @@ export default defineMcpPrompt({
       .describe(
         "(Optional) Target Pixel component name (e.g., MpButton, MpCard). Auto-detected if not provided."
       )
-  },
-
-  handler: async ({ figmaLink, componentName }) => {
-    return {
-      messages: [
-        {
-          role: "user",
-          content: {
-            type: "text",
-            text: `
+  }),
+  handler: ({ figmaLink, componentName }) => `
 ## Implement Figma design into a Vue component using Mekari Pixel 3.
 
 **Figma URL:** ${figmaLink}
-${componentName ? `**Target Component:** ${componentName}` : "**Target Component:** (Auto-detect from design)"}
+**Target Component:** ${componentName || "(Auto-detect from design)"}
 
 **Required Skills:**
 - Use **Pixel** skill to implement the design with Pixel 3 components
@@ -50,6 +40,7 @@ ${componentName ? `**Target Component:** ${componentName}` : "**Target Component
 2. **Get Pixel Documentation**
    - Identify required Pixel components from design
    - Use Pixel MCP tools (get-component, get-docs) for component details and usage guidelines
+   - Use get-block for ready-made page sections (tables, navs, forms)
 
 3. **Implement Vue Component**
    - Map design elements to Pixel components
@@ -62,9 +53,4 @@ ${componentName ? `**Target Component:** ${componentName}` : "**Target Component
    - Ensure Design Token 2.4 semantic tokens used
    - Check spacing, typography, and colors accuracy
 `
-          }
-        }
-      ]
-    };
-  }
 });

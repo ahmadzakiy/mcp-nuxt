@@ -3,10 +3,11 @@ import {
   normalizeComponentName,
   toComponentTag
 } from "../utils/normalizeComponentName";
+import { PIXEL_DOCS_URL, getComponentIndex } from "../utils/pixelContent";
 import {
-  buildDocumentationIndex,
   findBestMatchesFuzzy,
-  isListAllIntent
+  isListAllIntent,
+  type DocumentationEntry
 } from "../utils/searchDocumentation";
 
 const isDescriptiveQuery = (query: string) =>
@@ -54,119 +55,88 @@ const stripStopWords = (query: string) =>
     .filter((word) => !STOP_WORDS.has(word.toLowerCase()))
     .join(" ");
 
+const toComponentDoc = (match: DocumentationEntry) => {
+  const tag = toComponentTag(match.rawName);
+  return {
+    name: normalizeComponentName(match.rawName),
+    componentName: tag,
+    documentation: match.section.trim(),
+    documentationUrl: `${PIXEL_DOCS_URL}/components/${tag.slice(3)}.html`
+  };
+};
+
 export default defineMcpTool({
-  description:
-    "Retrieves Pixel component documentation. Accepts a component name (e.g. 'Button', 'mp-button') OR a natural-language description (e.g. 'a delete button inside a modal') to find multiple relevant components.",
+  description: `Get props, slots, events and usage examples for any Pixel 3 component.
+Always call this before using a component — never guess prop names, they change between releases.
+- Single name → exact component (accepts any format: "Button", "MpButton", "mp-button")
+- Natural language (3+ words) → returns multiple relevant components
+- "list all" → returns all available component names
+Returns prop table, slot list, events, and copy-paste Vue examples.`,
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,
     idempotentHint: true,
-    openWorldHint: true
+    openWorldHint: false
   },
-  inputSchema: {
-    componentName: z
-      .string()
-      .describe(
-        'Component name (e.g. "Button", "MpButton", "mp-button") or a description (e.g. "a delete button inside a modal")'
-      )
-  },
-  inputExamples: [
-    { componentName: "Button" },
-    { componentName: "mp-input" },
-    { componentName: "a delete button inside a modal" },
-    { componentName: "list all components" }
-  ],
-  cache: "30m",
+  inputSchema: z
+    .object({
+      componentName: z
+        .string()
+        .describe(
+          'Component name (e.g. "Button", "MpButton", "mp-button") or a description (e.g. "a delete button inside a modal")'
+        )
+    })
+    .meta({
+      examples: [
+        { componentName: "Button" },
+        { componentName: "mp-input" },
+        { componentName: "a delete button inside a modal" },
+        { componentName: "list all components" }
+      ]
+    }),
   async handler({ componentName }) {
-    const log = useMcpLogger("get-component");
-    try {
-      // Fetch the llms-components.txt file from public directory
-      const config = useRuntimeConfig();
-      const baseUrl = config.pixelMcpBaseUrl;
-      const fileContent = await $fetch<string>(
-        `${baseUrl}/llms-components.txt`,
-        {
-          responseType: "text"
-        }
+    const componentIndex = await getComponentIndex();
+
+    if (isListAllIntent(componentName, "component")) {
+      return {
+        total: componentIndex.length,
+        components: componentIndex.map((component) => ({
+          name: normalizeComponentName(component.rawName),
+          description: component.description
+        })),
+        message: `Found ${componentIndex.length} components in documentation.`
+      };
+    }
+
+    // Natural language description → token search, return multiple components
+    if (isDescriptiveQuery(componentName)) {
+      const matches = findBestMatchesFuzzy(
+        componentIndex,
+        stripStopWords(componentName) || componentName,
+        { tokenSearch: true, limit: 5 }
       );
 
-      const componentIndex = buildDocumentationIndex({
-        fileContent,
-        headerPrefix: "# ",
-        keyStripPattern: /[-/]/g
-      });
-
-      if (isListAllIntent(componentName, "component")) {
-        return {
-          total: componentIndex.length,
-          components: componentIndex.map((component) => ({
-            name: normalizeComponentName(component.rawName),
-            description: component.description
-          })),
-          message: `Found ${componentIndex.length} components in documentation.`
-        };
-      }
-
-      // Natural language description → token search, return multiple components
-      if (isDescriptiveQuery(componentName)) {
-        const cleanedQuery = stripStopWords(componentName);
-        const matches = findBestMatchesFuzzy(
-          componentIndex,
-          cleanedQuery || componentName,
-          {
-            tokenSearch: true,
-            limit: 5
-          }
+      if (matches.length === 0) {
+        throw new Error(
+          `No components found matching '${componentName}'. Try a component name like 'Button' or 'Modal'.`
         );
-
-        if (matches.length === 0) {
-          throw createError({
-            statusCode: 404,
-            message: `No components found matching '${componentName}'. Try using a component name like 'Button' or 'Modal'.`
-          });
-        }
-
-        return {
-          query: componentName,
-          componentsFound: matches.length,
-          components: matches.map((match) => {
-            const tag = toComponentTag(match.rawName);
-            return {
-              name: normalizeComponentName(match.rawName),
-              componentName: tag,
-              documentation: match.section.trim(),
-              documentationUrl: `https://docs.mekari.design/components/${tag.slice(3)}.html`
-            };
-          })
-        };
       }
-
-      // Single component name lookup → plain fuzzy, return best match
-      const matches = findBestMatchesFuzzy(componentIndex, componentName);
-      const match = matches.length > 0 ? matches[0] : null;
-
-      if (!match) {
-        throw createError({
-          statusCode: 404,
-          message: `Component '${componentName}' not found in documentation. Please check the component name and try again.`
-        });
-      }
-
-      const matchedName = normalizeComponentName(match.rawName);
-      const tag = toComponentTag(match.rawName);
-      await log.notify.info({ msg: `Found component: ${matchedName}` });
 
       return {
-        name: matchedName,
-        componentName: tag,
-        documentation: match.section.trim(),
-        documentationUrl: `https://docs.mekari.design/components/${tag.slice(3)}.html`
+        query: componentName,
+        componentsFound: matches.length,
+        components: matches.map(toComponentDoc)
       };
-    } catch (error) {
-      await log.notify.error({
-        msg: `Error reading component documentation: ${error instanceof Error ? error.message : "Unknown error"}`
-      });
-      throw error;
     }
+
+    // Single component name → best fuzzy match
+    const [match] = findBestMatchesFuzzy(componentIndex, componentName);
+    if (!match) {
+      throw new Error(
+        `Component '${componentName}' not found in documentation. Check the name or use "list all components".`
+      );
+    }
+
+    return toComponentDoc(match);
   }
 });

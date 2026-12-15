@@ -94,122 +94,80 @@
         </MpText>
       </MpFlex>
 
-      <!-- About Pixel Skill Section -->
-      <MpFlex
-        direction="column"
-        gap="4"
-        padding="6"
-        backgroundColor="background.neutral"
-        borderRadius="lg"
-        borderWidth="1px"
-        borderColor="border.default"
-      >
-        <MpText as="h2" size="h2" weight="semiBold">
-          What is the Pixel Skill
-        </MpText>
-        <MpText size="body" color="text.primary">
-          The Pixel skill is a specialized Agent Skills implementation for
-          translating designs into production-ready code using the Mekari Pixel
-          3 design system. It provides comprehensive guidance for implementing
-          designs in Vue 3 and Nuxt applications.
+      <!-- Skill List -->
+      <MpFlex width="full" direction="column" gap="4">
+        <MpText as="h2" size="h2" weight="semiBold">Pixel Skills</MpText>
+        <MpText size="body" color="text.secondary">
+          Synced from pixel-hub. Each skill is also served by the Pixel MCP
+          server as a <code>skill://</code> resource.
         </MpText>
 
-        <MpFlex direction="column" gap="3">
-          <MpText size="label" weight="semiBold">Key Features:</MpText>
-          <MpFlex direction="column" gap="2">
-            <MpFlex gap="2" alignItems="center">
-              <MpIcon name="check" color="icon.success" />
-              <MpText size="body">
-                Component (mapping figma element to pixel, common usage
-                patterns)
+        <MpFlex
+          v-for="skill in skills"
+          :key="skill.name"
+          direction="column"
+          gap="3"
+          padding="6"
+          backgroundColor="background.neutral"
+          borderRadius="lg"
+          borderWidth="1px"
+          :borderColor="
+            selected?.name === skill.name ? 'border.focus' : 'border.default'
+          "
+        >
+          <MpFlex justifyContent="space-between" alignItems="center" gap="4">
+            <MpFlex direction="column" gap="1">
+              <MpText size="label" weight="semiBold">{{ skill.name }}</MpText>
+              <MpText size="body-small" color="text.secondary">
+                {{ skill.files.length }} file{{
+                  skill.files.length === 1 ? "" : "s"
+                }}
               </MpText>
             </MpFlex>
-            <MpFlex gap="2" alignItems="center">
-              <MpIcon name="check" color="icon.success" />
-              <MpText size="body">
-                Styling hierarchy (CSS Props, CSS Functions)
-              </MpText>
-            </MpFlex>
-            <MpFlex gap="2" alignItems="center">
-              <MpIcon name="check" color="icon.success" />
-              <MpText size="body"
-                >Design tokens (semantic token, foundation colors,
-                spacing)</MpText
+            <MpFlex gap="2" flexShrink="0">
+              <MpButton
+                variant="ghost"
+                size="sm"
+                @click="selectSkill(skill.name)"
               >
-            </MpFlex>
-            <MpFlex gap="2" alignItems="center">
-              <MpIcon name="check" color="icon.success" />
-              <MpText size="body">
-                Code structure (Vue SFC order, TypeScript best practices)
-              </MpText>
+                {{ selected?.name === skill.name ? "Hide" : "Preview" }}
+              </MpButton>
+              <MpButton
+                variant="secondary"
+                size="sm"
+                left-icon="download"
+                @click="downloadSkill(skill.name)"
+              >
+                Download ZIP
+              </MpButton>
             </MpFlex>
           </MpFlex>
-        </MpFlex>
-      </MpFlex>
 
-      <!-- Skill Content Preview -->
-      <MpFlex
-        width="full"
-        direction="column"
-        gap="4"
-        padding="6"
-        backgroundColor="background.neutral"
-        borderRadius="lg"
-        borderWidth="1px"
-        borderColor="border.default"
-      >
-        <MpFlex justifyContent="space-between" alignItems="center">
-          <MpText as="h2" size="h2" weight="semiBold">Pixel Skill</MpText>
-          <MpButton
-            variant="secondary"
-            size="sm"
-            left-icon="download"
-            :is-disabled="isLoading || !fullSkillContent"
-            @click="downloadSkill"
-          >
-            Download ZIP
-          </MpButton>
-        </MpFlex>
-
-        <MpText>
-          The Pixel skill includes a comprehensive <code>SKILL.md</code> with a
-          set of references included as <code>components.md</code>,
-          <code>styling.md</code> and etc. Download as a zip file to get the
-          complete skill with all reference files.
-        </MpText>
-
-        <MpFlex
-          v-if="isLoading"
-          justifyContent="center"
-          alignItems="center"
-          padding="8"
-          backgroundColor="background.inverse"
-          borderRadius="md"
-        >
-          <MpText size="body" color="text.inverse">
-            Loading skill content...
+          <MpText size="body" color="text.primary">
+            {{ skill.description }}
           </MpText>
-        </MpFlex>
 
-        <MpFlex
-          v-else
-          direction="column"
-          padding="4"
-          backgroundColor="background.inverse"
-          borderRadius="md"
-          maxHeight="400px"
-          overflow="auto"
-        >
-          <pre
-            :class="
-              css({
-                fontSize: '12px',
-                lineHeight: '1.5',
-                margin: '0',
-                color: 'text.inverse'
-              })
-            "
-          ><code>{{ skillFilePreview }}</code></pre>
+          <MpFlex
+            v-if="selected?.name === skill.name"
+            direction="column"
+            padding="4"
+            backgroundColor="background.inverse"
+            borderRadius="md"
+            maxHeight="400px"
+            overflow="auto"
+          >
+            <pre
+              :class="
+                css({
+                  fontSize: '12px',
+                  lineHeight: '1.5',
+                  margin: '0',
+                  color: 'text.inverse',
+                  whiteSpace: 'pre-wrap'
+                })
+              "
+            ><code>{{ skill.skillMd }}</code></pre>
+          </MpFlex>
         </MpFlex>
       </MpFlex>
 
@@ -226,22 +184,23 @@
       >
         <MpFlex gap="2" alignItems="start">
           <MpFlex direction="column" gap="3" width="full">
-            <MpText size="h2" weight="semiBold">How to Use Pixel Skill</MpText>
+            <MpText size="h2" weight="semiBold">How to Use Pixel Skills</MpText>
             <MpFlex direction="column" gap="2">
               <MpText color="text.primary">
-                1. Download the skill ZIP file and extract it to your project's
-                <code>.agents/skills/</code> directory
+                1. Download a skill ZIP and extract it to your project's
+                <code>.agents/skills/</code> (or <code>.claude/skills/</code>)
+                directory
               </MpText>
               <MpText color="text.primary">
                 2. Ensure your AI agent supports Agent Skills format
               </MpText>
               <MpText color="text.primary">
-                3. Simply mention "Use the pixel skill" or "Implement this with
-                Pixel" in your prompts
+                3. Mention the task in your prompt, e.g. "Implement this with
+                Pixel" — the agent loads the matching skill
               </MpText>
               <MpText color="text.primary">
-                4. The agent will automatically follow the Pixel implementation
-                guidelines
+                4. Connected to the Pixel MCP server? Clients that support MCP
+                skills read them from <code>skill://</code> without a download
               </MpText>
             </MpFlex>
             <MpText weight="semiBold">Or, install using npx</MpText>
@@ -264,78 +223,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, ref } from "vue";
 import { MpFlex, MpText, MpButton, MpIcon, css } from "@mekari/pixel3";
+// Written by `pnpm sync` from pixel-hub/skills; zips live in public/skills
+import skills from "~/data/skills.json";
 
-// Skill metadata
-const skillMetadata = ref({
-  version: "0.0.1",
-  author: "Ahmad Zakiy",
-  source: "https://docs.mekari.design/skills/"
-});
+const selectedName = ref<string | null>(null);
+const selected = computed(
+  () => skills.find((skill) => skill.name === selectedName.value) ?? null
+);
 
-// Loading state
-const isLoading = ref(true);
+const selectSkill = (name: string) => {
+  selectedName.value = selectedName.value === name ? null : name;
+};
 
-// Skill file content
-const skillFilePreview = ref("");
-const fullSkillContent = ref("");
-
-// Fetch skill content from API
-onMounted(async () => {
-  try {
-    const response = await fetch("/api/skills/pixel");
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (data.success) {
-      skillMetadata.value = data.metadata;
-      skillFilePreview.value = data.preview;
-      fullSkillContent.value = data.fullContent;
-    } else {
-      console.error("Failed to load skill:", data.error, data.details);
-      // Show error details in preview
-      skillFilePreview.value = `Failed to load skill content\nError: ${data.error}\nDetails: ${data.details || "N/A"}\nPath: ${data.path || "N/A"}`;
-      fullSkillContent.value = "";
-    }
-  } catch (error: any) {
-    console.error("Error fetching skill:", error);
-    skillFilePreview.value = `Error loading skill content\n${error?.message || "Unknown error"}`;
-    fullSkillContent.value = "";
-  } finally {
-    isLoading.value = false;
-  }
-});
-
-// Download skill file as zip
-const downloadSkill = async () => {
-  try {
-    // Fetch the zip file from the API
-    const response = await fetch("/api/skills/pixel/download");
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    // Get the blob from the response
-    const blob = await response.blob();
-
-    // Create download link
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "pixel-skill.zip";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error("Failed to download skill:", error);
-    alert("Failed to download skill archive. Please try again.");
-  }
+const downloadSkill = (name: string) => {
+  const link = document.createElement("a");
+  link.href = `/skills/${name}.zip`;
+  link.download = `${name}.zip`;
+  link.click();
 };
 </script>

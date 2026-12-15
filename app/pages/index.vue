@@ -274,21 +274,21 @@
             </MpText>
           </MpFlex>
 
-          <!-- get-pattern tool -->
+          <!-- get-block tool -->
           <MpFlex direction="column" gap="2">
             <MpFlex alignItems="center" gap="2">
               <MpText weight="semiBold" color="text.highlight">
-                #get-pattern
+                #get-block
               </MpText>
             </MpFlex>
             <MpText color="text.secondary">
-              Retrieves Pixel UI pattern documentation and code examples.
-              Supports partial name matching — no need to type the full pattern
-              name.
+              Returns Vue source for ready-made page sections (data tables,
+              sidebar navs, inbox lists, activity logs) to copy into an existing
+              project. Matches by name, product, or use case.
             </MpText>
             <MpText size="body-small" color="text.warning">
-              Example: "Show me the floating bulk action pattern" or "List all
-              patterns"
+              Example: "Get the enterprise data table block" or "List all
+              blocks"
             </MpText>
           </MpFlex>
 
@@ -300,12 +300,12 @@
               </MpText>
             </MpFlex>
             <MpText color="text.secondary">
-              Retrieves Pixel UI template documentation and code examples.
-              Supports partial name matching — no need to type the full template
-              name.
+              Returns the setup guide for a runnable starter project per Mekari
+              product (Jurnal, Qontak, Talenta, Enterprise, General) in Vue or
+              Nuxt.
             </MpText>
             <MpText size="body-small" color="text.warning">
-              Example: "Get the report index template" or "List all templates"
+              Example: "Get the jurnal vue template" or "List all templates"
             </MpText>
           </MpFlex>
 
@@ -405,7 +405,75 @@
               </MpButton>
             </NuxtLink>
           </MpFlex>
+
+          <!-- use-pixel-block prompt -->
+          <MpFlex direction="column" gap="2">
+            <MpFlex alignItems="center" gap="2">
+              <MpText weight="semiBold" color="text.highlight">
+                /use-pixel-block
+              </MpText>
+            </MpFlex>
+            <MpText color="text.secondary">
+              Add a ready-made Pixel block to an existing project. The block name autocompletes as you type, and its source is attached to the conversation.
+            </MpText>
+            <MpText size="body-small" color="text.warning">
+              Example: /use-pixel-block enterprise-data-table
+            </MpText>
+          </MpFlex>
+
+          <!-- start-pixel-project prompt -->
+          <MpFlex direction="column" gap="2">
+            <MpFlex alignItems="center" gap="2">
+              <MpText weight="semiBold" color="text.highlight">
+                /start-pixel-project
+              </MpText>
+            </MpFlex>
+            <MpText color="text.secondary">
+              Start a new project from a Pixel starter template. The template name autocompletes, and its setup guide is attached to the conversation.
+            </MpText>
+            <MpText size="body-small" color="text.warning">
+              Example: /start-pixel-project qontak-starter-nuxt
+            </MpText>
+          </MpFlex>
         </MpFlex>
+      </MpFlex>
+
+      <!-- Resources & Skills -->
+      <MpFlex
+        direction="column"
+        gap="4"
+        maxWidth="1200px"
+        width="100%"
+        padding="8"
+        background="background.neutral"
+        borderRadius="md"
+        boxShadow="lg"
+      >
+        <MpText as="h2" size="h2" weight="semiBold" :class="headingMargin">
+          MCP Resources &amp; Skills
+        </MpText>
+        <MpText color="text.secondary">
+          Attach Pixel content directly in clients that support MCP resources
+          (for example with @ in Claude Code or VS Code). Names autocomplete.
+        </MpText>
+        <MpText color="text.secondary">
+          • <code>pixel://components/{name}</code> — e.g.
+          <code>pixel://components/button</code>
+        </MpText>
+        <MpText color="text.secondary">
+          • <code>pixel://blocks/{name}</code>,
+          <code>pixel://templates/{name}</code>
+        </MpText>
+        <MpText color="text.secondary">
+          • <code>pixel://tokens/2.4</code>, <code>pixel://tokens/2.1</code>,
+          <code>pixel://icons</code>
+        </MpText>
+        <MpText color="text.secondary">
+          The server also serves its
+          <NuxtLink to="/skills">Pixel skills</NuxtLink> over MCP
+          (<code>skill://</code>), so supporting clients load them without a
+          download.
+        </MpText>
       </MpFlex>
 
       <!-- Usage Examples -->
@@ -436,10 +504,10 @@
           • "What's the difference between design token 2.1 and 2.4?"
         </MpText>
         <MpText color="text.secondary">
-          • "Show me the floating bulk action pattern"
+          • "Get the enterprise data table block"
         </MpText>
         <MpText color="text.secondary">
-          • "Get the report index template"
+          • "Start a new Qontak project with the Nuxt template"
         </MpText>
         <MpText color="text.secondary">
           • "/create-design-to-pixel a user profile card with avatar and edit

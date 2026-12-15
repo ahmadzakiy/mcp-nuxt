@@ -1,44 +1,12 @@
 {
-  "version": 1,
   "skills": {
-    "ai-sdk": {
-      "source": "vercel/ai",
-      "sourceType": "github",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
-      "computedHash": "2249889eb47ef0f61c4dba4cf2afe01c1c8dd793bb4c24230347c1ab909bb7dd"
-    },
-    "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
-    },
-    "implement-to-pixel": {
-      "source": "pixel-vibe/skills",
-      "sourceType": "github",
-      "skillPath": "implement-to-pixel/SKILL.md",
-      "computedHash": "931674415c7a8b7e13ec9617fae6ccf514b58d7070540c6c14c142b50fcbf0d9"
-    },
     "manage-mcp": {
+      "computedHash": "46fb2b5a22d592ff13132f0a459523b1ed992dabbd575523c8201ed46bc2490a",
       "source": "mcp-toolkit.nuxt.dev",
       "sourceType": "well-known",
-      "computedHash": "7fd165a9322847d47a93c58fd2b52d50f2830e25d8fc250ec4812b270ba98ec9"
-    },
-    "mekari-taste": {
-      "source": "pixel-vibe/skills",
-      "sourceType": "github",
-      "skillPath": "mekari-taste/SKILL.md",
-      "computedHash": "d31fba3496639b44d9e56e64a70239ab77cb932d27d0ed781af5108c4eb58199"
-    },
-    "pixel": {
-      "source": "pixel-vibe/skills",
-      "sourceType": "github",
-      "skillPath": "pixel/SKILL.md",
-      "computedHash": "256bc3f8892d057fb500ee7477b5c2b0a1b6cc0e3a66b718cd395f19bc073fb1"
-    },
-    "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474"
+      "sourceUrl": "https://mcp-toolkit.nuxt.dev/1.x",
+      "wellKnownDigest": "sha256:de5ff9ddd0c5d5d65d14d54a0354a3ca45b643db16474d3e17dc313210fdf013"
     }
-  }
+  },
+  "version": 2
 }

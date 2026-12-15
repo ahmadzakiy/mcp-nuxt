@@ -1,137 +1,112 @@
-# Prompt Examples
+# Prompts — 1.0
 
-Detailed examples for creating MCP prompts.
+## Create a prompt without arguments
 
-## Code Review Prompt
-
-```typescript
-import { z } from 'zod'
+```ts [server/mcp/prompts/plan-change.ts]
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpPrompt({
-  description: 'Generate comprehensive code review',
-  inputSchema: {
-    language: z.string().describe('Programming language'),
-    focus: z.array(z.enum(['performance', 'security', 'maintainability', 'tests']))
-      .describe('Review focus areas'),
-  },
-  handler: async ({ language, focus }) => {
-    const focusAreas = focus.join(', ')
-    return {
-      messages: [{
-        role: 'user',
-        content: {
-          type: 'text',
-          text: `Please review my ${language} code focusing on: ${focusAreas}.
+  description: 'Plan a careful project change',
+  handler: () => 'Inspect the project, identify the affected behavior, then propose and verify the smallest useful change.',
+})
+```
 
-Provide specific suggestions with examples where possible.`,
-        },
-      }],
-    }
+There is no empty schema or schema-library import. The handler may receive the current MCP event as its first argument when it needs verified request context.
+
+## Create a static prompt in Markdown
+
+When a prompt has no arguments and no server logic, write it as `server/mcp/prompts/<name>.md` instead of a TypeScript file:
+
+```md [server/mcp/prompts/design-system.md]
+---
+name: design_system
+description: Style UI with the design system
+---
+
+Read https://example.com/design.md before you build any UI.
+```
+
+Optional YAML frontmatter accepts only non-empty string `name`, `title`, and `description` fields. Name and title default to the filename as they do for `.ts` prompts. The body after the frontmatter is read at build time, bundled into the server, and returned verbatim as one `user` message. Invalid frontmatter, an unknown key, an empty body, or a duplicate prompt name fails the build with `mcp.INVALID_PROMPT`. Use a `.ts` prompt for arguments, multiple messages, scopes, or request context.
+
+## Validate prompt arguments
+
+```ts [server/mcp/prompts/review-code.ts]
+import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
+
+export default defineMcpPrompt({
+  description: 'Review code for correctness and maintainability',
+  inputSchema: z.object({
+    code: z.string().min(1).describe('Code to review'),
+    focus: z.enum(['correctness', 'performance', 'security']).default('correctness'),
+  }),
+  handler: ({ code, focus }) => `Review this code for ${focus}:\n\n${code}`,
+})
+```
+
+Use a complete schema rather than a raw Zod shape. Defaults are applied before the callback. MCP sends prompt arguments as strings, and `inputSchema` coerces string values for primitive fields (`number`, `integer`, `boolean`, `null`) before validation, so `z.number()` and `z.boolean()` work directly.
+
+## Name the prompt
+
+Names and titles come from filenames unless explicitly set. A subdirectory supplies an inferred group. Duplicate advertised names within an endpoint fail validation.
+
+A string is a user message. Return explicit messages for an assistant response or a multi-message conversation; the old `role` property is removed. See [arguments and message results](https://mcp-toolkit.nuxt.dev/1.x/core/prompts/define-prompts).
+
+## Choose one argument contract
+
+| Contract | Use |
+| --- | --- |
+| `inputSchema: z.object(...)` | Parse and infer arguments |
+| `arguments: [...]` | Advertise arguments with completion callbacks |
+| Neither | A prompt with no arguments |
+
+With arguments, handlers receive `(args, event)`; without them, handlers receive `event`. The explicit argument-list form gives the handler a `Record<string, string>`. Validate values inside that callback.
+
+## Complete an argument
+
+```ts [server/mcp/prompts/language-guide.ts]
+import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
+
+const input = z.object({ language: z.enum(['typescript', 'javascript']) })
+
+export default defineMcpPrompt({
+  description: 'Explain conventions for a language',
+  arguments: [{
+    name: 'language',
+    required: true,
+    complete: ({ argument }) => ({
+      values: ['typescript', 'javascript'].filter(value => value.startsWith(argument.value)),
+    }),
+  }],
+  handler: (args) => {
+    const { language } = input.parse(args)
+    return `Explain the project conventions for ${language}.`
   },
 })
 ```
 
-## Documentation Generator
+Completion is a suggestion interface. A client can still send another value, so the handler validates the final arguments. The completion callback receives the current argument, previously resolved arguments, and the request event. Required scopes gate completion as well as prompt expansion.
 
-```typescript
+## Return multiple messages
+
+```ts [server/mcp/prompts/review-conversation.ts]
 import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpPrompt({
-  description: 'Generate API documentation',
-  inputSchema: {
-    apiType: z.enum(['REST', 'GraphQL', 'gRPC']).describe('API type'),
-    includeExamples: z.boolean().default(true).describe('Include code examples'),
-  },
-  handler: async ({ apiType, includeExamples }) => {
-    return {
-      messages: [{
-        role: 'user',
-        content: {
-          type: 'text',
-          text: `Generate documentation for this ${apiType} API.
-${includeExamples ? 'Include practical code examples.' : ''}
-
-Format:
-- Overview
-- Endpoints/Operations
-- Request/Response schemas
-- Error handling
-${includeExamples ? '- Usage examples' : ''}`,
-        },
-      }],
-    }
-  },
+  description: 'Prepare a focused code review conversation',
+  inputSchema: z.object({ code: z.string() }),
+  handler: ({ code }) => ({
+    description: 'A correctness review',
+    messages: [
+      { role: 'assistant', content: { type: 'text', text: 'I will review correctness and explain concrete issues.' } },
+      { role: 'user', content: { type: 'text', text: code } },
+    ],
+  }),
 })
 ```
 
-## Test Generator
+MCP prompt messages use user and assistant roles. Put reusable instructions into the message text; a prompt definition does not add a system-role shortcut. Resources may be embedded through the protocol's supported content shapes.
 
-```typescript
-import { z } from 'zod'
-
-export default defineMcpPrompt({
-  description: 'Generate unit tests',
-  inputSchema: {
-    framework: z.enum(['vitest', 'jest', 'mocha']).describe('Test framework'),
-    coverage: z.enum(['basic', 'comprehensive']).default('comprehensive').describe('Test coverage level'),
-  },
-  handler: async ({ framework, coverage }) => {
-    return {
-      messages: [{
-        role: 'user',
-        content: {
-          type: 'text',
-          text: `Generate ${coverage} ${framework} tests for this function.
-
-Include:
-- Happy path scenarios
-- Edge cases
-${coverage === 'comprehensive' ? '- Error handling\n- Boundary conditions\n- Mock dependencies' : ''}`,
-        },
-      }],
-    }
-  },
-})
-```
-
-## Multi-Message Debugging Prompt
-
-```typescript
-import { z } from 'zod'
-
-export default defineMcpPrompt({
-  description: 'Structured debugging help',
-  inputSchema: {
-    issue: z.string().describe('Problem description'),
-    environment: z.enum(['development', 'staging', 'production']).describe('Environment'),
-  },
-  handler: async ({ issue, environment }) => {
-    return {
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text: `I'm debugging an issue in ${environment}:
-
-${issue}
-
-Please help me:
-1. Identify the most likely root cause
-2. Suggest debugging steps
-3. Recommend a solution
-4. ${environment === 'production' ? 'Prioritize quick fixes that minimize downtime' : 'Include thorough investigation steps'}`,
-          },
-        },
-        {
-          role: 'assistant',
-          content: {
-            type: 'text',
-            text: 'I\'ll help you debug this systematically. Let me analyze the issue:',
-          },
-        },
-      ],
-    }
-  },
-})
-```
+Prompts have no tool-style `isError` result. Throw an appropriate public error when expansion fails, and keep private diagnostics in your server logger.

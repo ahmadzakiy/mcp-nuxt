@@ -13,10 +13,20 @@
 //   server/mcp/skills/<name>/           skills, served over MCP as skill://
 //   public/skills/<name>.zip            skill downloads for the /skills page
 //   app/data/skills.json                skill list for the /skills page
+//   .agents/skills/<name>/              agent skills for working on this repo
+//                                       (AGENT_SKILLS), linked in .claude/skills
 //
 // Run: pnpm sync
 
-import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile
+} from "node:fs/promises";
 import { createWriteStream, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +47,8 @@ const PIXEL3_LLMS = [
   "llms-design-tokens-24.txt"
 ];
 const HUB_LLMS = ["llms-blocks.txt", "llms-templates.txt"];
+// pixel-hub skills also installed as agent skills for this repo
+const AGENT_SKILLS = ["implement-to-pixel", "mekari-taste", "pixel"];
 const BINARY = /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|eot|otf)$/i;
 
 const out = {
@@ -45,7 +57,9 @@ const out = {
   templates: join(root, "server/assets/templates"),
   skills: join(root, "server/mcp/skills"),
   zips: join(root, "public/skills"),
-  skillList: join(root, "app/data/skills.json")
+  skillList: join(root, "app/data/skills.json"),
+  agentSkills: join(root, ".agents/skills"),
+  claudeSkills: join(root, ".claude/skills")
 };
 
 function assertDir(path, label, envName) {
@@ -186,6 +200,21 @@ async function syncSkills() {
   console.log(`✓ skills: ${names.join(", ")}`);
 }
 
+/** Copy AGENT_SKILLS into .agents/skills and link them for Claude Code. */
+async function syncAgentSkills() {
+  await mkdir(out.claudeSkills, { recursive: true });
+  for (const name of AGENT_SKILLS) {
+    const dest = join(out.agentSkills, name);
+    await rm(dest, { recursive: true, force: true });
+    await cp(join(out.skills, name), dest, { recursive: true });
+
+    const link = join(out.claudeSkills, name);
+    await rm(link, { recursive: true, force: true });
+    await symlink(`../../.agents/skills/${name}`, link);
+  }
+  console.log(`✓ agent skills: ${AGENT_SKILLS.join(", ")}`);
+}
+
 assertDir(join(pixel3, "llmstxt"), "pixel3 llmstxt", "PIXEL3_PATH");
 assertDir(join(pixelHub, "skills"), "pixel-hub", "PIXEL_HUB_PATH");
 
@@ -193,3 +222,4 @@ await syncLlms();
 await syncBlocks();
 await syncTemplates();
 await syncSkills();
+await syncAgentSkills();

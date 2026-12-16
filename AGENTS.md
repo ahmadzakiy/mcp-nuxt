@@ -2,7 +2,7 @@
 
 This document gives coding agents and contributors a quick orientation to the `mcp-nuxt` workspace.
 
-> For MCP work, use the `manage-mcp` skill in `.agents/skills`.
+> For MCP work, use the `manage-mcp` skill; for UI work, `implement-to-pixel` and `pixel`. All are in `.agents/skills`.
 
 ---
 
@@ -159,8 +159,9 @@ model a `read-skill` tool that reads a skill file on demand.
 
 ## Pixel Content
 
-Never edit `server/assets/`, `server/mcp/skills/`, `public/skills/` or
-`app/data/skills.json` by hand. Run `pnpm sync`, which copies from the pixel3
+Never edit `server/assets/`, `server/mcp/skills/`, `public/skills/`,
+`app/data/skills.json` or the Pixel agent skills in `.agents/skills/` by hand.
+Run `pnpm sync`, which copies from the pixel3
 repo (`llmstxt/`, env `PIXEL3_PATH`) and pixel-hub (env `PIXEL_HUB_PATH`).
 
 ## Development Workflow
@@ -196,9 +197,16 @@ pnpm sync
 
 ## Skill References
 
-Agent skill for working on this repo, in `.agents/skills/`:
+Agent skills for working on this repo, in `.agents/skills/` (linked into
+`.claude/skills/`):
 
-- `manage-mcp` — @nuxtjs/mcp-toolkit 1.x (tools, resources, prompts, testing)
+- `manage-mcp` — @nuxtjs/mcp-toolkit 1.x (tools, resources, prompts, testing).
+  Installed with `npx skills`, tracked in `skills-lock.json`.
+- `implement-to-pixel` — PRD or Figma to Vue/Nuxt on Pixel 3 (entry point)
+- `mekari-taste` — imagination phase: wireframes and plan from a PRD
+- `pixel` — Pixel 3 components, props and design tokens
 
-The Pixel skills this server serves live in `server/mcp/skills/` (from
-`pnpm sync`); they are content, not skills for working on this repo.
+The last three are the pixel-hub skills, the same ones the server serves
+from `server/mcp/skills/`. `pnpm sync` copies them (`AGENT_SKILLS` in
+`scripts/sync-pixel.mjs`); do not edit them by hand or install them with
+`npx skills`.

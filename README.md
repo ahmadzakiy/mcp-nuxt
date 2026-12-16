@@ -104,6 +104,8 @@ Output:
 - `server/assets/templates/<name>.md` — template setup guides
 - `server/mcp/skills/` — skills served over MCP
 - `public/skills/<name>.zip` + `app/data/skills.json` — `/skills` page
+- `.agents/skills/` (`implement-to-pixel`, `mekari-taste`, `pixel`) — agent
+  skills for working on this repo, linked into `.claude/skills/`
 
 Run it after pixel3 or pixel-hub changes, then commit the output.
 
